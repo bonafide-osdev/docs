@@ -1,5 +1,175 @@
-Libthing and how it works
+--------------------
+ What libthing does
+--------------------
 
-* libthing connects thing_t to the correct lib be it vfs , console , or net
-* FILE contains a thing_t to describe how to communicate with the assocaited FILE
-* thing_t's can be passed around (gifted) to another process but only with the support of the engine they are assocaited with
+Libthing multiplexes file-like and stream-like objects, so that files, consoles, 
+sockets etc. can be treated in the same way and accessed as a file.
+
+The C library FILE * will contain a thing * to do the work of reading and
+writing data. Other language runtimes (or programs) can use thing * directly if
+they want to. Bear in mind that libthing doesn't buffer or cache anything!
+
+--------------------
+ How to open things
+--------------------
+
+"Things" are opened by the appropriate library (e.g. libvfs, libconsole) instead 
+of libthing. So things don't necessarily have file names.
+
+Libraries should provide functions for converting things to/from native
+types. For example, libconsole will implement
+
+  console_t * thing_to_console(thing * t);
+  thing * console_to_thing(console_t * t);
+
+and a console thing will then be made by calling console_to_thing on an open
+console.
+
+The function thing_to_console will be safe and will return NULL if the thing
+you pass it isn't a console.
+
+----------------
+ Using libthing
+----------------
+
+Once a thing is opened, you can use the functions in libthing.h to talk to it.
+These are:
+
+* thing_read, thing_write: read or write a thing. Equivalent to fread and fwrite
+  but only has one size parameter instead of two.
+
+* thing_close: the usual suspect. Closes the thing. It closes the object (e.g.
+  file, console) that the thing is associated with as well.
+
+* thing_size: returns the size of a thing. If the thing is a stream, it will
+  return -1. For example, a file will (probably) have size != -1 but a console
+  or socket will have size == -1.
+
+* thing_seek: seeks the thing. Returns true if the seek was successful.
+
+* thing_buffered: returns true if reads/writes to the thing can be buffered
+  (e.g. readahead). If it returns false, only read characters as they are
+  needed. Files and sockets will have this as true, but consoles false.
+
+* thing_duplicate: return an identical copy of the thing. It can return NULL.
+  The returned thing can be seeked, read etc. independently of the original
+  thing.
+
+* thing_send, thing_receive: used to transfer a thing to another process.
+
+  Because things don't have file names or unique identifiers, they can't be
+  moved to other processes without help from libthing and the particular type
+  of thing (apart from using the existing thing-owner as a proxy).
+
+  This is what these two functions are there for.
+
+  The process which owns the thing can call thing_send to send the thing to
+  a process. The function will send an IPC containing enough data to
+  reconstruct the thing on the other side, and ownership will be transferred
+  to the new process if needed. This happens behind-the-scenes.
+
+  The process which is expecting to receive the thing will call thing_receive.
+  This will receive the IPC and construct the thing from it.
+
+  If thing_send returns true, the thing was sent and the original thing is
+  no longer valid! If you want two copies of a thing in two processes, call
+  thing_duplicate first to get one to keep yourself.
+
+  If thing_send returns false, the thing will still be valid.
+
+  The receiving process must know when to call receive_thing, and must do it
+  at exactly the right time.So the sender needs to send another IPC to let it
+  know that a thing's coming:
+
+  // Sender side
+  // Let them know we're about to send a thing
+  send_ipc(target, EXPECTING_THING, NULL, 0, NULL, 0);
+  if (!thing_send(thing, target))
+    print("Sending failed\n");
+  else
+    print("Now I don\'t own thing any more.\n");
+
+  // Receiver side
+  receive_ipc(&sender, &code, NULL, 0, NULL, 0);
+  if (code == EXPECTING_THING)
+    thing = thing_receive(sender);
+  if (thing)
+    print("Now I own thing.\n");
+
+----------------------------
+ Adding new thing libraries
+----------------------------
+
+You can add new libraries to libthing. You need to include libthing_backend.h.
+
+Each thing has an associated type, which is used for dispatching to your
+library (libthing can't use a thread_num to identify back ends at the moment;
+it uses an ID which is fixed in the header file). So the first thing to do is
+to add your type to enum thing_type in libthing_backend.h. Make sure it goes
+before libthing_end but after the one before that.
+
+Now you need functions to make things and turn things into your object type. For
+example, they could be called foo_to_thing and thing_to_foo.
+
+foo_to_thing:
+  To make a thing, call make_thing(type, cookie). Type would be thing_foo in
+  this case (which identifies your library) and cookie can be anything you want
+  (it's passed by libthing to your functions to tell you what object to use.
+  For example, it could be a pointer to a foo_t).
+
+thing_to_foo:
+  To turn a thing into a foo, you need to call
+    get_thing_data(thing, thing_foo).
+  If the thing is a foo, this will return the cookie you passed to make_thing
+  (which you should be able to get the foo object from). If it's not a foo,
+  it will return NULL (and so thing_to_foo should return NULL).
+
+These functions will be used by programs that open foo objects; libthing
+doesn't know about them.
+
+Now you need to fill out struct thing_operations. These specify operations
+like read and write. You can leave any of the entries as NULL and they will
+be replaced by sensible defaults.
+
+These are the operations (for prototypes see libthing_backend.h):
+
+* buffered, size, seek, read, write, close, duplicate: these operations act
+  like the thing_* operations in "Using libthing". The difference is that they
+  take a cookie instead of a thing *.
+
+  Close should free the object pointed to by the thing, if necessary.
+  Duplicate returns a thing * rather than a cookie, so use make_thing to
+  make it. There's nothing to stop the new thing being a different type from
+  the original thing, though it could confuse some programs.
+
+* encode: this is used by thing_send.
+
+  It should allocate an area of memory and put there data which decode can use
+  to make a valid thing *.
+
+  If it succeeds, it should:
+    - set *data to point to the area
+    - set *size to the size of the area
+    - return true
+    - transfer the rights to use the thing to the new process, if needed
+    - free resources used by the thing locally (it will become invalid)
+      but allow any duplicates (from thing_duplicate) to continue existing
+
+  If it fails, it should:
+    - return false
+    - keep the existing thing valid
+
+* encode_finished: this is called by thing_send after it has sent the thing
+  to the receiving process. It should free *data as set in encode, if needed.
+
+* decode: this is called by thing_receive. It should either return a thing *
+  from the data area passed to it (which contains the data sent by encode),
+  or NULL.
+
+Once you have a struct thing_operations which points at those functions
+(or NULL), just call register_thing_type(type, ops) where type is the type of
+thing and ops is a struct thing_operations *.
+
+Then your thing library will be set up. When libthing is passed one of your
+things, it will call the right functions in the thing_operations and
+everything should magically work :-)
