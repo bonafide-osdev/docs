@@ -1,0 +1,5 @@
+Libthing and how it works
+
+* libthing connects thing_t to the correct lib be it vfs , console , or net
+* FILE contains a thing_t to describe how to communicate with the assocaited FILE
+* thing_t's can be passed around (gifted) to another process but only with the support of the engine they are assocaited with
