@@ -1,0 +1,5 @@
+VFS
+
+* VFS is merely a layer to connect a valid MP (from auth) to the correct device/FS as well as buffer open files (espically libraries) to prevent memory overuse caused by loading the same library into memory serveral times
+* VFS also provides the ability to have FS's check a block driver to see if they contain a matching FS, once the FS is detected the block device should allow read/write access only to/from the correct FS driver
+* VFS also has libvfs which is what libthing talks to , to convert thing_t requests that are for the VFS into valid VFS requests

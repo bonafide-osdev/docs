@@ -1,0 +1,6 @@
+Auth
+
+* Auth knows about every process in the system at any given time (including what user they are running as)
+* Auth's primary objective is to provide valid authentication information so other engines can give the correct permissions to the correct user/process
+* Auth will be able to provide logins via multiple methods (including mutli-pass and device based logins) in the future (atm no login is able to be processed until VFS is ready)
+* Auth controls both MP's (mount points) and network ports with very fine grain control, on a per user bases.
