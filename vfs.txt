@@ -7,7 +7,7 @@ VFS
 
 Random wanted me to explain MP's more ( *:// ) so here goes
 MP's are mount points they serve a few purposes most are security related
-MP's provide security by: showing each user only what they need (on a per-user bases)
+MP's provide security by: showing each user only what they need (on a per-user basis)
 			  not showing any details of the full file system
 			  not being able to access every file with simple reclusivity (protects from destroying sys:// when you just wanted to delete home:// , and were in the wrong dir)
 MP's also prevent the need for mounting/unmounting : (devices | partitions) are auto-matically mounted on demand (first read/write by any user) and all writes should occur asap
