@@ -3,3 +3,18 @@ VFS
 * VFS is merely a layer to connect a valid MP (from auth) to the correct device/FS as well as buffer open files (espically libraries) to prevent memory overuse caused by loading the same library into memory serveral times
 * VFS also provides the ability to have FS's check a block driver to see if they contain a matching FS, once the FS is detected the block device should allow read/write access only to/from the correct FS driver
 * VFS also has libvfs which is what libthing talks to , to convert thing_t requests that are for the VFS into valid VFS requests
+
+
+Random wanted me to explain MP's more ( *:// ) so here goes
+MP's are mount points they serve a few purposes most are security related
+MP's provide security by: showing each user only what they need (on a per-user bases)
+			  not showing any details of the full file system
+			  not being able to access every file with simple reclusivity (protects from destroying sys:// when you just wanted to delete home:// , and were in the wrong dir)
+MP's also prevent the need for mounting/unmounting : (devices | partitions) are auto-matically mounted on demand (first read/write by any user) and all writes should occur asap
+						   : im aware that some removable media may be corrupted espically if it doesnt have a transaction log (ie fs != reiser) but users should really learn to wait for the light to go off first
+
+MP's are user specific although the same MP can occur across multiple users it doesnt have to nor does the system care about this detail
+
+there is an inherient problem with this design that nick (i think it was nick , sorry if it wasnt) recently brought up , what do we do if a program wants to start another program (since the dynamic loader doesnt have access to any path but lib:// this would be impossible) we have a work around for this , what happens is the same as console gifting , basically you open the file first then gift the open file thing (using libthing and the libvfs backend) to the process you want to send it to. this should solve most/all problems with not being able to access normal files (also you should be able to reduce the privledges of the recieving program , ie make it only open in read-only mode to prevent it from messing with ur shit)
+
+i hope i have everything covered and it sorta makes sense
