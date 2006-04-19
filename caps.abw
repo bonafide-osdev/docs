@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE abiword PUBLIC "-//ABISOURCE//DTD AWML 1.0 Strict//EN" "http://www.abisource.com/awml.dtd">
+<abiword template="false" styles="unlocked" version="0.99.2" xmlns:svg="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" fileformat="1.0" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:math="http://www.w3.org/1998/Math/MathML" xmlns:awml="http://www.abisource.com/awml.dtd" xmlns="http://www.abisource.com/awml.dtd" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" props="dom-dir:ltr; document-footnote-restart-section:0; document-endnote-type:numeric; document-endnote-place-enddoc:1; document-endnote-initial:1; lang:en-US; document-endnote-restart-section:0; document-footnote-restart-page:0; document-footnote-type:numeric; document-footnote-initial:1; document-endnote-place-endsection:0">
+<!-- ======================================================================== -->
+<!-- This file is an AbiWord document.                                        -->
+<!-- AbiWord is a free, Open Source word processor.                           -->
+<!-- More information about AbiWord is available at http://www.abisource.com/ -->
+<!-- You should not edit this file by hand.                                   -->
+<!-- ======================================================================== -->
+
+<metadata>
+<m key="dc.format">application/x-abiword</m>
+<m key="abiword.generator">AbiWord</m>
+</metadata>
+<history version="26" edit-time="9789" last-saved="1145445565" uid="dae60356-cd27-11da-977b-e4d656e68a36">
+<version id="24" started="1145178580" uid="bc1d53f2-cd36-11da-977b-e4d656e68a36" auto="0"/>
+<version id="26" started="1145445561" uid="5c1ee9cc-cf96-11da-8cf9-a4bba11241aa" auto="0"/>
+</history>
+<styles>
+<s type="P" name="Normal" followedby="Current Settings" props="text-indent:0in; margin-top:0pt; margin-left:0pt; font-stretch:normal; line-height:1.0; text-align:left; font-variant:normal; lang:en-US; dom-dir:ltr; margin-bottom:0pt; text-decoration:none; font-weight:normal; bgcolor:transparent; color:000000; text-position:normal; font-size:12pt; margin-right:0pt; font-style:normal; widows:2; font-family:Times New Roman"/>
+<s followedby="Normal" name="Contents 1" basedon="Normal" type="P" props="list-delim:%L.; list-decimal:.; list-style:Numbered List; start-value:1; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:NULL"/>
+<s followedby="Normal" name="Contents 2" basedon="Normal" type="P" props="list-delim:%L.; list-decimal:.; list-style:Numbered List; start-value:1; field-color:transparent; margin-left:1.0000in; text-indent:-0.3000in; field-font:NULL"/>
+<s followedby="Normal" name="Contents 3" basedon="Normal" type="P" props="list-delim:%L.; list-decimal:.; list-style:Numbered List; start-value:1; field-color:transparent; margin-left:1.5000in; text-indent:-0.3000in; field-font:NULL"/>
+<s followedby="Normal" name="Contents 4" basedon="Normal" type="P" props="list-delim:%L.; list-decimal:.; list-style:Numbered List; start-value:1; field-color:transparent; margin-left:2.0000in; text-indent:-0.3000in; field-font:NULL"/>
+<s followedby="Normal" name="Numbered Heading 1" basedon="Heading 1" type="P" props="list-delim:%L.; list-style:Numbered List; start-value:1; field-color:transparent; tabstops:0.300000in/L0; margin-left:0.0in; text-indent:0.0in; field-font:Bitstream Vera Sans"/>
+<s followedby="Normal" name="Numbered Heading 2" basedon="Heading 2" type="P" props="list-delim:%L.; list-style:Numbered List; start-value:1; field-color:transparent; tabstops:0.300000in/L0; margin-left:0.0in; text-indent:0.0in; field-font:Bitstream Vera Sans"/>
+<s type="P" name="Square List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Square List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Dingbats"/>
+<s type="P" name="Lower Roman List" basedon="Normal" followedby="Current Settings" props="list-delim:%L; list-decimal:.; list-style:Lower Roman List; start-value:1; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:NULL"/>
+<s type="P" name="Diamond List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Diamond List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Dingbats"/>
+<s type="P" name="Numbered List" followedby="Current Settings" props="list-delim:%L.; list-decimal:.; list-style:Numbered List; start-value:1; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:NULL"/>
+<s type="P" name="Triangle List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Triangle List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Dingbats"/>
+<s followedby="Normal" name="Numbered Heading 3" basedon="Heading 3" type="P" props="list-delim:%L.; list-style:Numbered List; start-value:1; field-color:transparent; tabstops:0.300000in/L0; margin-left:0.0in; text-indent:0.0in; field-font:Bitstream Vera Sans"/>
+<s type="P" name="Dashed List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Dashed List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:NULL"/>
+<s type="P" name="Upper Roman List" basedon="Numbered List" followedby="Current Settings" props="list-delim:%L; list-decimal:.; list-style:Upper Roman List; start-value:1; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:NULL"/>
+<s followedby="Normal" name="Heading 4" basedon="Normal" type="P" props="font-size:12pt; margin-top:0.3056in; font-weight:bold; margin-bottom:0.0417in; font-family:Bitstream Vera Sans; keep-with-next:1"/>
+<s type="P" name="Heart List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Heart List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Dingbats"/>
+<s followedby="Normal" name="Contents Header" basedon="Normal" type="P" props="margin-top:0.1667in; font-size:16pt; margin-bottom:0.0826in; font-weight:bold; text-align:center; keep-with-next:1; font-family:Bitstream Vera Sans"/>
+<s type="P" name="Upper Case List" basedon="Numbered List" followedby="Current Settings" props="list-delim:%L); list-decimal:.; list-style:Upper Case List; start-value:1; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:NULL"/>
+<s type="P" name="Bullet List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Bullet List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Symbol"/>
+<s type="P" name="Hand List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Hand List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Dingbats"/>
+<s followedby="Normal" name="Heading 1" basedon="Normal" type="P" props="font-size:17pt; margin-top:0.3056in; font-weight:bold; margin-bottom:0.0417in; font-family:Bitstream Vera Sans; keep-with-next:1"/>
+<s followedby="Normal" name="Heading 2" basedon="Normal" type="P" props="font-size:14pt; margin-top:0.3056in; font-weight:bold; margin-bottom:0.0417in; font-family:Bitstream Vera Sans; keep-with-next:1"/>
+<s followedby="Normal" name="Heading 3" basedon="Normal" type="P" props="font-size:12pt; margin-top:0.3056in; font-weight:bold; margin-bottom:0.0417in; font-family:Bitstream Vera Sans; keep-with-next:1"/>
+<s type="P" name="Tick List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Tick List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Dingbats"/>
+<s type="P" name="Lower Case List" basedon="Numbered List" followedby="Current Settings" props="list-delim:%L); list-decimal:.; list-style:Lower Case List; start-value:1; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:NULL"/>
+<s type="P" name="Block Text" basedon="Normal" followedby="Current Settings" props="margin-bottom:0.0826in; margin-right:1.0000in; margin-left:1.0000in"/>
+<s followedby="Normal" name="Section Heading" basedon="Numbered Heading 1" type="P" props="list-delim:Section %L.; list-style:Numbered List; start-value:1; field-color:transparent; tabstops:1.100000in/L0; margin-left:0.0in; text-indent:0.0in; field-font:Bitstream Vera Sans"/>
+<s type="P" name="Implies List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Implies List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Symbol"/>
+<s type="P" name="Box List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Box List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Dingbats"/>
+<s type="P" name="Star List" followedby="Current Settings" props="list-delim:%L; list-decimal:NULL; list-style:Star List; start-value:0; field-color:transparent; margin-left:0.5000in; text-indent:-0.3000in; field-font:Dingbats"/>
+<s followedby="Normal" name="Chapter Heading" basedon="Numbered Heading 1" type="P" props="list-delim:Chapter %L.; list-style:Numbered List; start-value:1; field-color:transparent; tabstops:1.100000in/L0; margin-left:0.0in; text-indent:0.0in; field-font:Bitstream Vera Sans"/>
+</styles>
+<pagesize pagetype="A4" orientation="portrait" width="210.000000" height="297.000000" units="mm" page-scale="1.000000"/>
+<section props="page-margin-footer:12.7mm; page-margin-header:12.7mm; page-margin-right:25.4mm; page-margin-left:25.4mm; page-margin-top:25.4mm; page-margin-bottom:25.4mm">
+<p style="Normal"><c props="font-size:10pt">Caps</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">struct cap *net;</c></p>
+<p style="Normal"><c props="font-size:10pt">the cap that connects to the network (cap to the nic driver)</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">bool cap_init();</c></p>
+<p style="Normal"><c props="font-size:10pt">The setup code for caps</c></p>
+<p style="Normal"><c props="font-size:10pt">setup net (to null)</c></p>
+<p style="Normal"><c props="font-size:10pt">setup system.rcaps (create a captable for it)</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">bool cap_table</c><c props="font-family:Times New Roman; text-decoration:none; color:000000; font-size:10pt; text-position:normal; font-weight:bold; font-style:italic; lang:en-US">_expand</c><c props="font-weight:bold; font-size:10pt; font-style:italic">(struct cap_table *t);</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">if the table is null, make it a page</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">if its not null, add a page to it</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">null out the new caps, and set each ones free pointer to point to the next</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">set the last caps free pointer as having a version of 0xfff</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">set the next free cap to the FIRST one on the new page</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">return true if it all worked</c></p>
+<p style="Normal"></p>
+<p style="Normal" props="font-family:Times New Roman; text-decoration:none; color:000000; font-size:12pt; text-position:normal; font-weight:normal; font-style:normal"><c props="font-family:Times New Roman; text-decoration:none; color:000000; font-size:10pt; text-position:normal; font-weight:bold; font-style:italic; lang:en-US">struct cap *cap_create_t(struct cap_table *t, enum cap_type type);</c></p>
+<p style="Normal" props="font-family:Times New Roman; dom-dir:ltr; font-style:normal; margin-left:0.0000in; lang:en-US; text-align:left; text-indent:0.0000in; text-position:normal; margin-top:0.0000in; font-weight:normal; line-height:1.000000; margin-bottom:0.0000in; font-size:10pt; margin-right:0.0000in; text-decoration:none"><c props="font-family:Times New Roman; font-size:10pt; lang:en-US; text-position:normal; font-weight:normal; font-style:normal; text-decoration:none">find the first free cap in the table</c></p>
+<p style="Normal" props="font-family:Times New Roman; dom-dir:ltr; font-style:normal; margin-left:0.0000in; lang:en-US; text-align:left; text-indent:0.0000in; text-position:normal; margin-top:0.0000in; font-weight:normal; line-height:1.000000; margin-bottom:0.0000in; font-size:10pt; margin-right:0.0000in; text-decoration:none"><c props="font-family:Times New Roman; font-size:10pt; lang:en-US; text-position:normal; font-weight:normal; font-style:normal; text-decoration:none">set it to the given type</c></p>
+<p style="Normal" props="font-family:Times New Roman; dom-dir:ltr; font-style:normal; margin-left:0.0000in; lang:en-US; text-align:left; text-indent:0.0000in; text-position:normal; margin-top:0.0000in; font-weight:normal; line-height:1.000000; margin-bottom:0.0000in; font-size:10pt; margin-right:0.0000in; text-decoration:none"><c props="font-family:Times New Roman; font-size:10pt; lang:en-US; text-position:normal; font-weight:normal; font-style:normal; text-decoration:none">increment the version</c></p>
+<p style="Normal" props="font-family:Times New Roman; dom-dir:ltr; font-style:normal; margin-left:0.0000in; lang:en-US; text-align:left; text-indent:0.0000in; text-position:normal; margin-top:0.0000in; font-weight:normal; line-height:1.000000; margin-bottom:0.0000in; font-size:10pt; margin-right:0.0000in; text-decoration:none"><c props="font-family:Times New Roman; font-size:10pt; lang:en-US; text-position:normal; font-weight:normal; font-style:normal; text-decoration:none">change the first free pointer</c></p>
+<p style="Normal" props="font-family:Times New Roman; dom-dir:ltr; font-style:normal; margin-left:0.0000in; lang:en-US; text-align:left; text-indent:0.0000in; text-position:normal; margin-top:0.0000in; font-weight:normal; line-height:1.000000; margin-bottom:0.0000in; font-size:10pt; margin-right:0.0000in; text-decoration:none"><c props="font-family:Times New Roman; font-size:10pt; lang:en-US; text-position:normal; font-weight:normal; font-style:normal; text-decoration:none">make sure to expand the cap table if needed</c></p>
+<p style="Normal" props="font-family:Times New Roman; dom-dir:ltr; font-style:normal; margin-left:0.0000in; lang:en-US; text-align:left; text-indent:0.0000in; text-position:normal; margin-top:0.0000in; font-weight:normal; line-height:1.000000; margin-bottom:0.0000in; font-size:10pt; margin-right:0.0000in; text-decoration:none"><c props="font-family:Times New Roman; font-size:10pt; lang:en-US; text-position:normal; font-weight:normal; font-style:normal; text-decoration:none">return a pointer to the cap</c></p>
+<p style="Normal" props="font-family:Times New Roman; dom-dir:ltr; font-style:normal; margin-left:0.0000in; lang:en-US; text-align:left; text-indent:0.0000in; text-position:normal; margin-top:0.0000in; font-weight:normal; line-height:1.000000; margin-bottom:0.0000in; font-size:10pt; margin-right:0.0000in; text-decoration:none"></p>
+<p style="Normal" props="font-family:Times New Roman; dom-dir:ltr; font-style:normal; margin-left:0.0000in; lang:en-US; text-align:left; text-indent:0.0000in; text-position:normal; margin-top:0.0000in; font-weight:normal; line-height:1.000000; margin-bottom:0.0000in; font-size:10pt; margin-right:0.0000in; text-decoration:none"><c props="font-weight:bold; font-size:10pt; font-style:italic">struct cap *cap_create(enum cap_type type);</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">create a cap in the running process</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">by calling cap_create_t(running_proc-&gt;caps, type);</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">struct cap *cap_create_p(struct process *p, enum cap_type type);</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">create a cap in the given process</c></p>
+<p style="Normal"><c props="font-style:normal; font-size:10pt">by calling cap_create_t(p-&gt;caps, type);</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">struct cap *cap_create_r(enum cap_type type);</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">create a cap in the remote caps</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">by calling cap_create_t(system.rcaps, type);</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">struct cap_table *cap_table_create();</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">create a new cap_table in memory</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">create the table by passing it to cap_table_expand</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">return the address of the cap_table</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">bool cap_delete_t(struct cap_table *t, cap_id cap);</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">find the cap in the table</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">set its type to free</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">make its next pointer the current free pointer</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">put it as the first free cap</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">bool cap_delete_p(struct process *p, cap_id cap);</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">delete the cap from a process</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">by calling cap_delete_t(p-&gt;caps, cap);</c><c props="font-weight:bold; font-size:10pt; font-style:italic"><pbr/>bool cap_create_us(cap_id  cap , pointer caps);</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">we need to create an ipc cap pair, based on an existing cap</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">this can only work if we already have a process, ipc, or ipmm cap</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">create the remote end first, at least send the message to the network (if its remote)</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">then create the cap in the local space</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">now setup the local cap</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">setup the ipc data as needed</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">link it to the remote process</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">now do the same for the other end (if its local, otherwise its kernel will handle it)</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">finished</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">cap_id cap_move_us( cap_id donate , cap_id to );</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">donate a local cap to another process</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">we can only donate to process, ipc, or ipmm caps</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">we can donate anything thats not a thread cap</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">first create the remote process</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">now copy all the relevant data from our cap to theirs</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">and change the other end of the cap (if needed)</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">now cleanup our copy of the cap (remove it)</c></p>
+<p style="Normal"></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-weight:bold; font-size:10pt; font-style:italic">bool cap_destroy_us( cap_id cap );</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">clean up our copy of the cap first, removing the other end if needed (if its a cap too)</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">now delete the actual cap‎</c></p>
+</section>
+</abiword>

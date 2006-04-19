@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE abiword PUBLIC "-//ABISOURCE//DTD AWML 1.0 Strict//EN" "http://www.abisource.com/awml.dtd">
+<abiword template="false" styles="unlocked" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:svg="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" fileformat="1.0" xmlns:math="http://www.w3.org/1998/Math/MathML" xmlns:awml="http://www.abisource.com/awml.dtd" xmlns="http://www.abisource.com/awml.dtd" xmlns:xlink="http://www.w3.org/1999/xlink" version="0.99.2" xml:space="preserve" props="dom-dir:ltr; document-footnote-restart-section:0; document-endnote-type:numeric; document-endnote-place-enddoc:1; document-endnote-initial:1; lang:en-US; document-endnote-restart-section:0; document-footnote-restart-page:0; document-footnote-type:numeric; document-footnote-initial:1; document-endnote-place-endsection:0">
+<!-- ======================================================================== -->
+<!-- This file is an AbiWord document.                                        -->
+<!-- AbiWord is a free, Open Source word processor.                           -->
+<!-- More information about AbiWord is available at http://www.abisource.com/ -->
+<!-- You should not edit this file by hand.                                   -->
+<!-- ======================================================================== -->
+
+<metadata>
+<m key="dc.format">application/x-abiword</m>
+<m key="abiword.generator">AbiWord</m>
+</metadata>
+<history version="15" edit-time="13591" last-saved="1145460445" uid="5c5334b8-cf99-11da-8cf9-a4bba11241aa">
+<version id="15" started="1145446877" uid="0128cff6-cfb9-11da-8cf9-a4bba11241aa" auto="0"/>
+</history>
+<styles>
+<s type="P" name="Normal" followedby="Current Settings" props="text-indent:0in; margin-top:0pt; margin-left:0pt; font-stretch:normal; line-height:1.0; text-align:left; bgcolor:transparent; lang:en-US; dom-dir:ltr; margin-bottom:0pt; text-decoration:none; font-weight:normal; font-variant:normal; color:000000; text-position:normal; font-size:12pt; margin-right:0pt; font-style:normal; widows:2; font-family:Times New Roman"/>
+</styles>
+<pagesize pagetype="Letter" orientation="portrait" width="8.500000" height="11.000000" units="in" page-scale="1.000000"/>
+<section props="page-margin-footer:0.5in; page-margin-header:0.5in">
+<p style="Normal"><c props="font-size:10pt">IP (inter-process)</c></p>
+<p style="Normal"></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:bold; font-style:italic">bool ip_init();</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">just start ipc and ipmm</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:bold; font-style:italic">bool ipc_init();</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">don't need this yet</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:bold; font-style:italic">bool ipmm_init();</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">don't need this yet</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:bold; font-style:italic">bool ipc_reply(cap_id cap, pointer out, size_t sout);</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">in reality this is actualy ipc send</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">grab the lock for the current process</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">check the cap is the right type (else release &amp; return false)</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">grab the lock for the other process</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">get the ipc_buff in the other process</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">make sure the data will fit (else release &amp; return false)</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">append the data onto the end (at the start if none already)</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">release the locks</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">return true</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:bold; font-style:italic">size_t ipc_recv(cap_id *c, pointer in, size_t sin, bool block);</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">grab the lock for the current process</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">if a cap is presented</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">	check the cap</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">else find a cap</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">	if you cant and block is true, then block else return -1</c></p>
+<p style="Normal"><c props="font-size:10pt; font-weight:normal; font-style:normal">grab the lock for the other process</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">open up our data bucket and return w/e data (up to sin) you can</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">if no data then return 0 (or block if blocking is possible)</c></p>
+<p style="Normal"><c props="font-weight:normal; font-size:10pt; font-style:normal">if other end dropped the connection (and no data) return -2</c></p>
+<p style="Normal"><c props="bgcolor:ff0000; font-weight:normal; font-size:10pt; font-style:normal">DO NOT FREE THE DATA BUCKET</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">release locks before returning</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">return the len of data copied</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:bold; font-size:10pt; font-style:italic">size_t ipc_send( cap_id *cap , pointer message , size_t sout, size_t sin);</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">run ipc_send((cap_id){ cap-&gt;id } , message , sout);</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">if it didnt fail, return the retval of ipc_recv(cap , message , sin , true);</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">else return false (ie 0)</c></p>
+<p style="Normal"></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:bold; font-size:10pt; font-style:italic">cap_id ipmm_create( cap_id cap , size_t size );</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">check if we can support this cap (ipc, ipmm, process ONLY)</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">// EXPAND: create a matching cap at the other end, and setup a shared region</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">return the cap_id assigned to this process</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:bold; font-size:10pt; font-style:italic">bool ipmm_details( cap_id cap, pointer address , pointer size , pointer endian);</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">if the cap is of type IPMM (else return false)</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">get the starting address of this ipmm's region</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">get the size of this ipmm's regions</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">get the endian-ness of the remote machine</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">return true if all data was obtained</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:bold; font-size:10pt; font-style:italic">bool ipmm_update( cap_id cap );</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">check the cap_id is valid for ipmm</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">if the ipmm target is local, do nothing</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">if the ipmm target is remote, push all the changed memory to the network</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">// EXPAND: any extra info</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">return true once the push is complete</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">return false if any error (timeout, bad cap, etc occurs)</c></p>
+<p style="Normal"></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:bold; font-size:10pt; font-style:italic">bool ipmm_destroy( cap_id cap );</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">check the cap_id is valid for ipmm</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">// EXPAND: shutdown the ipmm, basically just destroy the region</c></p>
+<p style="Normal"><c props="bgcolor:transparent; font-weight:normal; font-size:10pt; font-style:normal">return true (false if bad cap)</c></p>
+</section>
+</abiword>
