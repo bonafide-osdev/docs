@@ -1,0 +1,50 @@
+To notify other programmers about pending or required actions to a file, function or group of functions the following is expected.
+
+At the start of the effected code place a tag of the format
+// {WARNING,CHECKME,UNUSED,REDUNDANT,FIXME}: (reason for code)
+// {REMOVAL,TEST,FIX,CLEANUP}: {to occur on or after, to occur not after} (full date of format "1st of January 2000", or release version)
+// ALTERNATIVE: (an alternative action another developer may take)
+// ACTIONED: (action taken) was taken on (full date of format "1st of January 2000") by (name of developer(s))
+
+Explation:
+
+type:
+
+WARNING is used when something fails to comply with another design spec, but is currently not causing a problem. (i.e. architechure specific code being in a non-architechure specific directory)
+
+CHECKME is used for new code that has not been fully tested, or changes to code that might have unknown side effects
+
+UNUSED is to identify code that is currently not used by ANY other part of the system and might be suitable for removal
+
+REDUNDANT is for code where an alternative also exists, the less used option should be tagged as redundant, the other code should have a WARNING tag with the reason "Code in $(FILE) is tagged as redundant to this code" and an action of CLEANUP with the same date as the REMOVAL date for this tag.
+
+FIXME is used to identify code that behavours in an undesired manner, either crashes or has some fringe cases of operational uncertainity
+
+action:
+REMOVAL, the code will be removed on or after the date/release specified
+
+TEST, the code needs to be tested before the date specified
+
+FIX, the code needs to be made to conform to required design spec before the date/release specified
+
+CLEANUP, the code needs to be 'cleaned up' on or before the date specified
+
+alternative:
+
+ALTERNATIVE is specified to give developers other options if the object to proposed tag.
+there can be more than one ALTERNATIVE.
+
+actioned:
+
+the ACTIONED tag is added for at least one commit prior to the full tag being removed, this allows for the tracking of which action was performed in response to a tag before the tag is lost.
+
+
+Reasons:
+This policy allows developers to inform other developers of pending changes to the code tree, so they do not waste time doing them themselves, and also to give them time to object or take alternative action.
+
+The CHECKME and FIXME tags can be used to summon help from other developers when a problem becomes 'too difficult'
+The TEST tag can be used to get testers to look at specific parts of code and make sure they conform to the design documentations.
+
+this will also allow for tracking of the reason why changes were made and who made them. (some of this data is already available from the repo)
+
+The tags are in a standard format so it is easy to look for tags of a particular type, and to make it easy to automatically work out where development effort needs to be focused.

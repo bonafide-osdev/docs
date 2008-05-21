@@ -1,0 +1,40 @@
+To reduce confusion the following naming standard for kernel functions should be used:
+
+(DIR)_(FILE)_(FUNCTION)
+
+except where (FILE) is the main file then
+
+(DIR)_(FUNCTION)
+
+if (DIR) is arch-(ARCH) then 
+	(DIR) is 'arch' if the function is designed for use from the general kernel code (and (FILE) becomes the required name, irrespective of the actual file name)
+or	(DIR) is (ARCH) if the function is not for use outside the arch-specific parts
+
+the only function called *main() is main() in main.c in the root directory
+
+all initialization functions should be called (DIR)_init() and (DIR)_(FILE)_init()
+
+any function that is only part of pre-usermode setup should be in the code block designated for initial code (and data for data respectively, care should be taken not to call these functions at any time after initlization)
+
+functions should avoid having a return type of void, they should have a return type of bool instead.
+
+functions that are actually macros should be named
+
+(FILE)_M(FUNCTION)
+
+functions that are defined in header files as inline should be named
+
+(FILE)_I(FUNCTION)
+
+functions that are defined in header files as static should be named
+
+(FILE)_S(FUNCTION)
+
+with the exception of the above rules, all names should be lower case, use _ to seperate words (i.e. as a space)
+
+Reasons:
+This naming convent allows easy identification of the relating function body (i.e. the directory/file that contains the code)
+
+The rules relating to (DIR) being arch-(ARCH) are to track the usage of architechure specific functions (and to standardise them across different architechures)
+
+There are NO restrictions on localally defined static (inline) functions due to their very nature, in that, they can only be used in the same file

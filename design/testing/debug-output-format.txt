@@ -1,0 +1,26 @@
+For automated testing, debug output needs to follow the following format:
+
+{GOOD,WARN,BAD,SUPER}:(NAME):(FUNCTION):(LINE):(STATE):(MESSAGE)
+
+Explanation:
+
+Messages starting with GOOD: are general debug information, they indicate an expected state or condition.
+Messages starting with BAD: are halt conditions, an unknown or undefined state or condition is present (causing these is considered very BAD).
+Messages starting with WARN: are considered bad but the condition is not currently known to cause problems. (This is for new features only, once a feature is used by more than 1 program (excluding any testers) it is no longer permitted to emit WARN: messages)
+Messages starting with SUPER: are from super debugging, in this mode the OS prints every little detail whenever it can, these messages could point out errors but aren't actually required to be automatically handled by the tester. (they are for human debuggers)
+(NAME) is replaced by the application/engine/kernel name.
+
+(FUNCTION) is replaced by the name of the function/method that is printing the debug message (with its arguments).
+
+(LINE) the line of the debug statement in the source code file.
+
+(STATE) the condition or expression that is being tested. (this is replaced by the running process when the line is a SUPER:)
+
+(MESSAGE) a short message explaining the (reason for the) test.
+
+
+Reason:
+Due to the nature of BFOS, the only successful way to test it is to test it 'in use', this means we can only examine the output of BFOS, and have some limited control on the input to BFOS.
+For an automated tester, the output needs to be standardized. The above standard covers (almost) all of the needed output data.
+
+WARN is prohibited from general use because things should either be either good or bad, since the system has knowledge of its entire state, it should be able to detect when a condition is actually BAD (not just possibly bad, like WARN implies).
