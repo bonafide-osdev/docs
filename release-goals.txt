@@ -1,0 +1,45 @@
+
+beyond 1.0: audio, imaging, optimization, other platforms
+
+1.0: fully working, nice GUI, MM & NPM fully finished etc
+	- NPM and MM implementing same API and working on x86/amd64
+	- suspend support
+	- system monitor/bug reporting tool
+
+0.9: Some GUI
+	- unified look
+	- some graphical applications
+	- working graphical login system
+
+0.8: GE working
+	- windows
+	- widgets
+	- some hardware drivers
+
+0.7: DevMgr working
+	- implement hot plugging
+	- support drivers restarting
+	- working pci, usb, firewire bus drivers
+
+0.6: NET working
+	- implement a tcp/ip stack
+	- support sockets for applications
+	
+0.5: self-hosting (with gcc, binutils, etc ported)
+	- get the compile tool-chain ported and stable
+
+0.4: shared libs working
+	- make loader support shared libs (and it work 100% of the time)
+	- make it so new (shared-lib) applications can be started at any time
+
+0.3: VFS working (read & write)
+	- implement VFS with read/write and MP's
+	- implement a ram backed fs
+	- implement a storage backed fs
+
+0.2: interactive user-apps (target dates, alpha: 17/8/2007, beta: 24/8/2007, final: 14/9/2007)
+	- libconsole, libthing working
+	
+0.1: console working (target dates, alpha: 27/7/2007, beta: 3/8/2007, final: 24/8/2007)
+	- (standard) keyboard driver fully working
+	- (text) screen driver fully working
