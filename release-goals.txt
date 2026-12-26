@@ -17,9 +17,11 @@ beyond 1.0: audio, imaging, optimization, other platforms
 	- some hardware drivers
 
 0.7: DevMgr working
-	- implement hot plugging
 	- support drivers restarting
-	- working pci, usb, firewire bus drivers
+	- implement hot plugging (for usb: devices can come and go)
+	- working pci bus driver: drivers can ask for a type of device, interrupts from acpi
+	- working usb bus driver: xhci, hubs, keyboards, mice, storage
+	- sata (ahci) and nvme disk drivers
 
 0.6: NET working
 	- implement a tcp/ip stack
