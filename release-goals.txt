@@ -4,6 +4,7 @@ beyond 1.0: audio, imaging, optimization, other platforms
 1.0: fully working, nice GUI, MM & NPM fully finished etc
 	- NPM and MM implementing same API and working on x86/amd64
 	- suspend support
+	- acpi: power off, and how devices' interrupts are wired
 	- system monitor/bug reporting tool
 
 0.9: Some GUI
@@ -19,7 +20,7 @@ beyond 1.0: audio, imaging, optimization, other platforms
 0.7: DevMgr working
 	- support drivers restarting
 	- implement hot plugging (for usb: devices can come and go)
-	- working pci bus driver: drivers can ask for a type of device, interrupts from acpi
+	- working pci bus driver: drivers can ask for a type of device, message interrupts (msi)
 	- working usb bus driver: xhci, hubs, keyboards, mice, storage
 	- sata (ahci) and nvme disk drivers
 
