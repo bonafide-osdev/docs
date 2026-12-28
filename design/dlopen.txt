@@ -1,0 +1,92 @@
+dlopen: loading a library into a running program
+================================================
+
+Status: an idea for later (written 2026-12-28). None of this has been built.
+lib has dlfcn.h, but its dlopen always fails.
+
+Now
+---
+loader links a program with its shared libraries before it starts:
+- it finds them: on the CD, beside the program, or in :lib:
+- each gets an address. A library from the CD has the same one in every program,
+  and they share the pages that are only read. Others come after those
+- it fills in the addresses that they use of each other's
+- it puts their constructors and destructors in a list in libc.so (__libraries)
+- it maps all of it into the new process, and forgets about it.
+
+Who does it
+-----------
+On Linux it's all in the process: ld.so stays there after it has started the
+program, with a list of what's loaded, and maps the files itself. We can't do quite
+the same. On AMD64 a program can't run what's in memory that it can write to, and
+has no system call to change that. It would also be a second copy of the code that
+links.
+
+So the program asks loader, which can link already and has the process's cap to map
+pages with. The kernels shouldn't need to change.
+
+loader
+------
+- A new message with a library's name, and its answer: where it is, and the
+  constructors and destructors of it and of what it needs (in order), or what
+  went wrong.
+- For each program that has libc.so, keep what's needed to link more to it: which
+  libraries it has and where, the next free address, and the names and addresses
+  of its symbols. (Not all of the file: gcc is 29 MB.) It's freed when the
+  process ends.
+- link_objects links everything that it's given. It needs to link only what's new,
+  against what's already there and running.
+- A library that's there already isn't loaded again.
+- If something can't be found or linked, nothing is mapped.
+
+libc
+----
+- dlopen: send that, run the constructors, and count how many times each library
+  has been opened. dlopen(NULL) is the program itself.
+- dlsym: look in the library's own hash table, which is in its memory, and then
+  in what it needs.
+- dlerror: what went wrong last.
+- dlclose: when nothing else has it open, run its destructors. Its memory stays
+  where it is at first, which is allowed.
+- One thread at a time does any of this, but a constructor can call dlopen.
+- __libraries has room for 16. It needs to have room for more, or to grow.
+
+Programs
+--------
+- It's only for programs that use libc.so. A static one has its own copy of libc,
+  and a library would bring another. All of the ported programs (gcc, git, the
+  shell) are static, so dlopen goes on failing in those until they're linked with
+  libc.so.
+- Most plugins use functions of the program that loads them. It has to be linked
+  so that its symbols can be seen (ld's --export-dynamic).
+
+What it won't do
+----------------
+- Libraries with variables for each thread: loader refuses those now. Some
+  plugins have them, but it's a separate piece of work.
+- Wait to link a function until it's first used (RTLD_LAZY). It's all done at the
+  start, which is allowed.
+- Load two libraries at once, or while loader's starting something: it does one
+  thing at a time.
+
+To look at when it's done
+-------------------------
+- NPM: a program that has been moved to another machine still asks the loader that
+  started it, whose pages have to be sent. And the next address has to be right
+  there too.
+- exec: the new program has nothing that was loaded into the old one.
+- RTLD_LOCAL (a library's symbols aren't for others to use) needs loader to
+  remember which ones those are.
+
+Order to do it in
+-----------------
+1. loader remembers programs, and can link one more library to one.
+2. dlopen, dlsym and dlerror, with a test that has its own library.
+3. A library that needs another one, and one that uses the program's functions.
+4. dlclose.
+5. Link a ported program with libc.so, when there's one that wants plugins.
+
+When
+----
+Nothing needs it yet. The first is likely to be Python's modules, or plugins for
+the GUI.
