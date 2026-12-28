@@ -1,0 +1,225 @@
+Users running their own daemons
+===============================
+
+Status: an idea for later (written 2026-12-28). None of this has been built, and
+the questions at the end haven't been decided.
+
+A user should be able to run their own copy of a daemon (VFS, NET, the console, ...)
+to change what their programs see: other mount points, files from somewhere else, a
+network that goes through a VPN. They should also be able to make users of their own,
+who have less than they do, to run things as.
+
+The system's rules still apply to all of it. What someone isn't allowed to use, they
+can't see, whichever daemons they run.
+
+The idea
+--------
+A user's daemon is an ordinary program. It's a client of the system's one, with the
+user's own rights, and does for the user's programs what the system's would:
+
+    program  ->  the user's VFS  ->  the system's VFS  ->  FS and disk drivers
+
+It can add, hide, rename and combine things. It can't get to anything that the user
+couldn't, as all it has is what the system's daemon gives them.
+
+So the rules are only ever checked by the system's daemons. A user's daemon is never
+trusted with one, and nothing in the system has to know what it does.
+
+Programs shouldn't need to change. They ask auth for a cap to "vfs", and don't know
+which one it's for.
+
+What there is already
+---------------------
+- Programs find daemons by name, from auth. It tells the daemon who the cap is for,
+  and what they're allowed to do. Neither can be made up by the program.
+- VFS asks auth for each user's mount points. A disk that they don't have doesn't
+  show.
+- A program's open files are caps, and can be given to another one (see vfs.txt).
+
+First: programs can go around the daemons
+-----------------------------------------
+These need fixing for any of the restrictions on users to mean something, with or
+without the rest of this.
+
+1. Any program can use the hardware. Both kernels let it have any physical memory
+   that nothing else has (palloc), use every I/O port, and wait for any interrupt. So
+   it can read a disk without VFS.
+
+   This should be a right that a process has. The first program (loader) starts with
+   it. A process can give it to one that it makes, and can't get it back once it's
+   gone. loader gives it to what's on the CD as a driver, to devmgr, and to nothing
+   that a user starts. It covers palloc, wait_irq, irq_message and the I/O ports
+   (IOPL is set for every thread now). The daemons that aren't drivers don't need it.
+   Later it could be only the ports, memory and interrupts of the driver's devices,
+   which devmgr knows.
+
+   A driver can still have its device write anywhere in memory. Only an IOMMU could
+   prevent that, so drivers have to be trusted.
+
+2. auth gives anyone a cap for any daemon, and only restarting drivers and setting
+   the network's addresses are checked. Which daemons a user can ask for should be in
+   users.txt. Most need vfs, net, console and loader. Few need devmgr.
+
+3. The daemons believe a program that has no user about who it's asking for. That's
+   for the ones that start with the system, so nothing a user starts can be without a
+   user.
+
+Environments
+------------
+An environment says which daemon each name is for. Every program has one, and what
+it starts gets the same one. auth keeps them, as it's who gives out the caps.
+
+- Each has a parent. A name that it doesn't have is looked for in that. The first
+  one has the system's daemons, and which of those a user gets is up to the rules.
+- A program can make a new one, below its own. It gets a cap for it.
+- With that cap it can say that a name is for a daemon in it, and start programs
+  in it.
+- A name can also be for nothing, so programs in it can't have that daemon at all.
+- It goes when nothing has the cap, or runs in it.
+
+The user's VFS itself runs in the one above, so its "vfs" is the system's. (Or
+another of the user's: they can be on top of each other.)
+
+This also makes a sandbox: an environment whose VFS has one directory, and with no
+network. There's no way back to the one above from inside it, as a program can only
+ask for what's in its own.
+
+Someone who becomes another user (auth_become_user) gets that user's first
+environment, and none of their old one.
+
+Users inside users
+------------------
+A user should be able to make users of their own, without being anyone special. It's
+what a container needs (as with Docker, when it isn't run as root): programs that
+can't get to each other's things, or to all of what the user has.
+
+auth does it, so that the system's daemons can keep to it without knowing that it's
+any different: a nested user has a number and rules, like the ones in users.txt.
+
+- Everyone but the first ones has a user that made them, and can never have more than
+  that one does. auth checks it when something's given: a mount point has to be a
+  directory in one of the parent's (and is only for reading if that one is), and a
+  right or a daemon has to be one that the parent has.
+- If something's taken from a user, those below them don't have it either.
+- auth chooses the number, and doesn't use it again until the system restarts.
+- Making one gives the program a cap for it. With that it can say what they have,
+  start programs as them, and get rid of them, which ends their programs and
+  everyone below them. A user can do all of this to anyone below them, and nobody
+  else can.
+- They can make users too, to a limit (how deep, and how many each first user has).
+- They only last as long as that cap does, unless they're saved in a file of the
+  user's.
+- They can't log in at the system's console, as they aren't in users.txt. Whoever
+  made them can check passwords for them: see below.
+
+A nested user says who a program is, and what it can have. An environment says which
+daemons it talks to. Either is useful without the other, and a container is both: a
+user with one directory and no other rights, in an environment with the daemons that
+it brings.
+
+A container can have its own auth as well. Programs get their cap for auth when they
+start, so it can be for a user's daemon like the others. That one has its own
+users.txt, with its own names and passwords. For each of its users it has the real
+auth make a nested one. A program in there can log in as "root", which is only
+someone that the container's owner made.
+
+File systems of a user's own
+----------------------------
+This is another reason to have one's own VFS: a user can add file systems to it that
+aren't on a disk, as with FUSE on Linux. Each is an ordinary program, and gets a mount
+point that every program in that environment can use:
+
+    :git:/     what's in a git repository, at any commit
+    :web:/     files from a web server
+    :zip:/     what's inside an archive
+    :far:/     another machine's files
+
+memfs is nearly this already. It has no disk: it tells VFS its name (VFS_FS_REGISTER,
+with .disk = false), and then is sent requests for files. A user's would do the same
+with the user's VFS. What's different is:
+
+- memfs gets to VFS through devmgr, as drivers do. A user's asks for "vfs", as any
+  program can, and registers with that. Only a user's own VFS says yes: the system's
+  one only has the system's file systems.
+- A name can't be one that's there already, unless the user says that it replaces it.
+- It can be slow, or never answer. VFS doesn't wait for one request before it does
+  others, so only who asked is waiting. There should be a way to give up: ctrl-C, and a
+  limit.
+- libfsdriver is for ones with a disk. A small library for those without would make
+  them easy to write: a function each for listing, reading and writing.
+
+Nobody else sees these, and one that's wrong can only harm programs of the user who
+started it. So it needs no special rights, and no rule about who can do it. The program
+only has the user's own rights too, so :web: works if they can use the network.
+
+Giving one to somebody else (or to a nested user) is giving them a cap for a VFS that
+has it.
+
+What's different for each daemon
+--------------------------------
+- VFS: the user's has the mount points it likes, made of the system VFS's files.
+  It can have the user's own file systems too (see above).
+- NET: the user's passes on connections to the system's, or doesn't. That's enough
+  for a firewall or a proxy. A VPN needs its own TCP too, which net has.
+- Console: a user's gives its programs screens that it draws on one of its own. So
+  it's how to have windows in text mode, or keep programs running after logging out.
+- devmgr: the user's only knows about devices that the system's one lets that user
+  see. It needs a rule for which those are. Giving a user a whole device (a USB stick)
+  to have their own driver for is more, and is for later.
+- auth: the user's knows about names and passwords, and asks the system's one for
+  nested users.
+- The system's auth, loader and the kernel are always there below these. They're what
+  the rules depend on.
+
+When a daemon is slow, wrong or gone
+------------------------------------
+- The system's daemons never wait for a user's one. They only answer it, like any
+  other program, and drop what it doesn't read.
+- loader reads the files of programs with the user's mount points, and does one
+  thing at a time. If it used the user's VFS, that could stop everyone from starting
+  programs. So whoever starts a program should open its file, and give it to loader.
+  (vfs.txt has the same idea.) loader still has to wait for the data. It has to come
+  from memory that they share or the starter has to send it, with a limit to how long
+  that takes.
+- If a user's daemon ends, its programs' caps for it are dead, as if the system's one
+  had ended. What starts after that gets the parent's, or none if it was a sandbox.
+  It must never quietly be the parent's then.
+- What it uses counts as the user's (and a nested user's as their parent's). There
+  are no limits to memory, processes or processor time now, so any program can use
+  them all up. Containers need some.
+
+What it costs
+-------------
+Each request goes through one more process, which is two more messages for each
+daemon on the way. Reading a file could avoid most of that: the user's VFS can give the
+program the system's cap for an open file, when it has nothing to change in it.
+
+Order to do it in
+-----------------
+1. Hardware only for drivers, in both kernels. Then which daemons a user can have.
+2. Environments in auth, with only the system's daemons. Nothing looks different.
+3. A small VFS that shows one directory, and a sandbox command in crash.
+4. loader given the program instead of where it is.
+5. Nested users in auth, and a command in crash to start a program as one.
+6. VFS able to run as a user's daemon, and a setting for what starts at login.
+7. File systems of a user's own, with a library and an example (an archive).
+8. NET and the console, and then devmgr's rules.
+9. A user's own auth, limits to what each user can use, and then containers.
+
+1 is worth doing soon, even if the rest waits.
+
+To decide
+---------
+- Is "environment" the right name ? Programs have environment variables too.
+- Should the real VFS be able to run on top of another VFS, or is a user's one a
+  different, smaller program that has the same messages ?
+  File systems of a user's own are easiest with the real one, as it has all of that.
+- What starts a user's daemons: a file of theirs that's read when they log in ?
+- Do their daemons belong to one login, or to all of that user's at once ?
+- Who owns the files that a nested user makes ? On the disk it would be the user at
+  the top, as the numbers of the others don't last. (ext2's owners and permissions
+  aren't used yet.)
+- Do nested users last after a restart, or is that up to whatever made them ?
+- With NPM, does a user's daemon move with the programs that use it ?
+- Which devices can a user see: by class, by place, or by what's plugged in at their
+  screen ?
