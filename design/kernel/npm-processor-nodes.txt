@@ -1,0 +1,123 @@
+NPM: a node for each processor
+==============================
+
+Status: an idea for later (written 2026-12-28). None of this has been built, and
+the questions at the end haven't been decided.
+
+NPM uses one processor. MM uses all of them, with one kernel whose memory they
+share. This is another way for NPM to do it: each processor runs its own copy of
+the kernel, with its own memory, and is a machine (a "node") like any other. They
+only talk by sending messages, which NPM's kernels can already do, and a process
+gets to another processor in the same way that it gets to another machine.
+
+Why
+---
+- It's what NPM is for, and moving processes would be useful with only one PC.
+- The kernel can go on being for one processor. It doesn't need MM's locks.
+- MM and NPM stay different: one shares memory, and the other sends messages.
+
+What there is already
+---------------------
+- Kernels send each other messages, start processes on each other, and move ones
+  that are running. "cluster" makes sure that it all gets there and in order,
+  and notices when a machine's gone.
+- A program that was started on (or moved to) another machine goes on using the
+  files, screen and network of the first one.
+- The kernel's free memory is a list of pages, which don't need to be next to
+  each other. How often each page is used is counted by its physical address, so
+  a kernel can be given any page below 4 GB.
+- better_host() is where the kernel would choose a machine for a new process. It
+  doesn't yet.
+
+Starting
+--------
+The first processor starts as it does now. Then for each of the others it:
+- takes some memory for that node
+- puts a copy of the kernel, and the modules the node needs, in there
+- says which memory it has, in the same form as the boot loader does
+- starts the processor there.
+
+The kernel is linked to be at 1 MB, and uses physical memory as if it was where
+the kernel's own addresses are until paging is on. A copy can't be at 1 MB too. So
+its page tables have to be made before it runs, with the same addresses for
+somewhere else in memory, and what it does before paging (finding its modules, and
+the first pages it uses) has to know the difference. This is the largest change to
+the kernel. It needs an unchanged copy of the kernel's data to start from, so
+that's kept from before the first one has used it.
+
+Only the first node can have the PIC, the PIT and the I/O APIC. The others need
+their local APIC's timer, which NPM doesn't use yet.
+
+Network
+-------
+A driver for a network card that isn't there: each pair of nodes has two rings in
+memory that they share, one for each direction. The sender puts a packet in, and
+sends an interrupt to the other processor (an IPI) if it was waiting. "net" and
+cluster use it like any other card, so running and moving programs should work
+with few changes.
+
+It needs two things from the kernel: memory that two nodes both have, and a way
+for a driver to send an IPI, and to receive one as an interrupt.
+
+The first node has the real network card. It would pass on packets between that
+and the other nodes, so that they can talk to other PCs, and those to them.
+
+Later the kernels could use the rings themselves. What's in them can't be lost or
+arrive in the wrong order, so cluster would only be needed for other PCs.
+
+Memory
+------
+Each node starts with a share. When one is running low, it asks the node that has
+the most for some, which takes free pages off its own list and sends their
+addresses. From then on they belong to the node that asked.
+- A node only gives away what it hasn't promised to a process, and keeps some.
+- No page is ever on two lists. The message is what hands it over.
+- Drivers need memory in one piece, at a low address. So the first node keeps
+  that, and lends other pages first.
+- A node that stops takes its memory with it, until the PC restarts.
+
+Moving
+------
+Both nodes can get to all of the memory, so a move can hand over the process's
+pages instead of copying them. Only its page tables, caps and threads have to be
+sent. The process is stopped for less time, and doesn't need the memory twice.
+Pages that something else has too still have to be copied, and processes that
+share memory still can't be moved.
+
+What each node runs
+-------------------
+The first has everything that it does now. The others only need net, cluster,
+loader and the driver for the rings: disks and the screen are used through the
+first one.
+
+What it costs
+-------------
+- All of a process's threads are on one processor. A program can't be faster by
+  having more of them.
+- What a process on another node asks of a driver goes between processors, and
+  so does the answer.
+- Each node has its own kernel, network and loader, which is a few MB.
+- They aren't as separate as real machines. If a kernel stops then the others can
+  go on, but nothing prevents one from writing over another's memory, and they
+  all go when the PC does.
+
+Order to do it in
+-----------------
+1. Start a second node, with a fixed share of the memory.
+2. The rings, so that programs can be started on it and moved to it.
+3. Nodes giving each other memory.
+4. Moving by handing over the pages.
+5. Choosing a node for a new process (better_host).
+
+Each can be tested in qemu with -smp, and works without the ones after it.
+
+To decide
+---------
+- Is it fine for a process's threads to all be on one processor ? The rest of
+  this depends on it.
+- Does every processor get a node, or is it chosen when starting ?
+- How should a PC's nodes be shown and named to the user, next to other PCs ?
+- When the first node stops, everything that was started from it ends 30 seconds
+  later, as with any lost machine. The others could notice at once, as it's the
+  same PC. Should they ?
+- Should processes ever be moved without being asked to, to share out the work ?
