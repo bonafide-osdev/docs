@@ -1,0 +1,307 @@
+Graphics: windows and widgets (0.8)
+===================================
+
+Status: agreed 2026-12-29 (see "Decided", at the end). None of it had been built then.
+
+The goals for 0.8 are "GE working: windows, widgets, some hardware drivers". GE is the
+graphics engine.
+
+What it should be able to do
+----------------------------
+1. A graphical program can run on any machine.
+2. What a user has open follows them. They can leave one screen, log in at another
+   (on another machine too), and it's all there, still running.
+3. One screen can have windows from several users at the same time.
+
+The idea in short
+-----------------
+What a user has open, and where it's shown, are looked after by different programs:
+
+- A session is a user's. It has all of their windows, and a copy of what's in each. It
+  goes on whether or not any screen is showing it.
+- GE is a machine's. It has the screens, keyboards and mice, and shows windows from
+  whichever sessions are on a screen.
+
+    program  \                        /  GE (this machine's screen)
+    program  --  session (a user's)  --
+    program  /                        \  GE (another machine's screen)
+
+    session (Alice's)  \
+                        --  GE  --  one screen
+    session (Bob's)    /
+
+Each line can be between two machines. So:
+
+1. Programs only know their session, wherever it is.
+2. Following the user is joining their session to another GE. The programs aren't told,
+   and don't have to do anything.
+3. Several users is one GE with several sessions.
+
+This is the same as what the console does now: a program has a virtual console, and any
+physical one can look at it.
+
+It's also how xw-multiplexer works, for Wayland on Linux
+(https://github.com/sparlane/xw-multiplexer): xw-server is a session, and xw-view shows
+it on a real screen. So this follows it, and uses the same messages: see 2.
+
+What there is already
+---------------------
+- The console's physical and virtual consoles, logging in, and F1 to F3.
+- On NPM, caps work between machines. A program that's started on another machine, or
+  moved there, still has the console, files and network of where it came from. So the
+  first goal needs little that's new there.
+- A USB mouse's driver follows the mouse, but nothing uses it.
+- Programs are told when a cap's other end has gone.
+
+What's missing
+--------------
+- Nothing sets a graphics mode, or says where the screen's memory is.
+- Screens only draw text, 16 colours, 80 by 25. There's no font of our own.
+- There's no PS/2 mouse. (The "mouse" driver doesn't do anything.)
+- Keyboards say when a key is pressed, not when it's let go.
+- The screen's memory would be mapped without caching, which is slow to write to. It
+  should be write-combining, which needs a flag for palloc in both kernels.
+- Each machine has users of its own (users.txt). Nothing says that someone on one is
+  the same person as on another, or that they have a session there. That includes
+  machines that are joined by NPM, which should have the same users, as one large one.
+- There are no keys, to prove who someone is to another machine.
+- MM can't connect to other machines at all.
+
+1. The screen
+-------------
+initldr asks GRUB for a mode, in its multiboot header, and GRUB says where the screen's
+memory is, its size and what its pixels are like. initldr passes that on as another
+boot module, called "screen", which has those numbers in it. Programs with the right to
+use modules can read it already (map_module), so there's no new system call, and it's
+the same for MM and NPM.
+
+If there's no such module it's text mode, as now. Text stays the default: graphics is
+another entry in GRUB's menu.
+
+In a graphics mode the video driver draws text too, with a font of its own, so that
+the console, logging in and crash all look the same as before (only with more rows and
+columns).
+
+A mode can't be changed after starting. That would need a driver for the card, or
+virtio-gpu for qemu.
+
+2. What programs and sessions say to each other
+-----------------------------------------------
+A program asks auth for "session", and gets the one of the user that started it. It
+can:
+
+    make a window       its size and title
+    draw in it          a part of the window, and its pixels
+    fill, copy          a part with one colour, or from another part (to scroll)
+    show it             all that was drawn since the last time, at once
+    change its size, its title, or close it
+
+and it's told about:
+
+    keys, and the mouse, in one of its windows
+    a new size, or that someone wants it closed
+    having the keyboard, or not
+
+These are all messages, with no caps or memory in them. So they work between machines,
+on a socket as well as a cap, and later between different sorts of processor.
+
+A session and GE talk with xw-multiplexer's protocol (XWM, in its common/wire.hpp). It
+already has windows, the parts of them that have changed, keys, the mouse, sizes, titles
+and the clipboard. It has versions, and a side skips messages that it doesn't know, so
+BFOS can start with only some of them. It can work on a socket or a cap. That means:
+
+- GE can show windows from an xw-server on Linux. So the first thing that it's tried
+  with can be a real one, before BFOS has any graphical programs of its own.
+- xw-view on Linux can show a BFOS session.
+- It works with TCP, so it doesn't need NPM, or a cluster.
+
+xw-server uses zlib for viewers with an older version of the protocol, and zlib is on
+BFOS already. It only listens to its own user on its own machine, so something has to
+pass that on to the network. SSH does for Linux, but BFOS doesn't have it, so messages
+that say who it is, and prove it with a key, have to be added: see 5.
+
+Until there are keys, nothing here listens to the network, or connects over it. Trying
+it with Linux before then is only between a qemu and the computer that it's running on.
+
+How fast: a full 1920 by 1080 screen is 8 MB, and BFOS's network does 6 to 12 MB a
+second. So only what has changed can be sent, and it should be made smaller when it's
+going to another machine (rows of the same colour are most of a normal window). Text,
+buttons and scrolling will be fine like that. Video from another machine won't.
+
+On the same machine, pixels can be in shared memory instead of in the message. That's
+only for speed: libge does it, and everything works without it. NPM can't move a
+process that shares memory, so libge has to stop sharing first, which nothing else has
+to know about. (The original design had ipmm_update, to send changed shared memory to
+another machine. That could replace this later.)
+
+3. Sessions
+-----------
+- An ordinary program, with its user's rights. The first graphical program starts one.
+- It keeps users apart: programs only get their own user's.
+- It ends when it has no windows and isn't on a screen.
+- If it crashes, its user's windows are lost, and nobody else's. libge could make them
+  again in a new one, as it knows what they were. That's for later.
+- It can be on any number of screens at once, and each shows the same. The one that was
+  last used has control: its size, its keyboard's layout and its clipboard are what
+  programs see. When control moves to another, any keys and buttons that are held down
+  are let go first.
+- Each screen has its own list of what has changed since it was last sent something. So
+  a slow one gets the latest picture when it's ready, and doesn't hold up the others.
+- If it isn't on a screen, programs are only asked to draw once a second.
+- Once everything it uses is messages, NPM can move the session itself, to be near
+  whoever is using it.
+
+4. GE
+-----
+- It's a system daemon, as it sees every user's windows and all of the keys. It draws
+  the frames, and puts it all together. Sessions only say what's in each window.
+- If it's restarted, sessions join it again, and nothing is lost.
+- Where windows are on the screen, and which is in front, is GE's, as each screen is a
+  different size.
+- F1 to F3 are always the console's, so there's a way out if GE has stopped.
+
+The console gives GE a screen when someone who has logged in there wants their windows,
+and says who it is. The console still does the passwords, so no window can see one.
+
+5. Following the user
+---------------------
+Someone logs in on machine B, and their session is on A:
+
+1. B's console checks who they are, as now.
+2. B finds that they have a session on A. (On NPM, cluster knows the other machines.
+   Without that, the user's settings can say which machine it's on, and their key proves
+   who they are to A.)
+3. B's GE connects to it, and gets all of its windows. It goes on from there.
+4. A's screen still shows them too, until the user logs out there. That's up to them.
+
+Someone can have several machines next to each other, and want some windows on each. So
+which windows a screen shows is chosen for each one: all of them, or only some. A window
+can be sent from one screen to another.
+
+Screens should lock by themselves when they haven't been used for a while. That's soon
+after 0.8, and is what looks after a screen that was forgotten.
+
+Machines have to be sure of who's who, so this comes with keys: a user has one, and a
+machine shows a session only to someone who has proved that it's theirs. There's no
+version without them, even for a trusted network.
+
+Machines that are joined by NPM count as one large machine. They have the same users,
+and trust each other, so a session is found there without any of this.
+
+If A is turned off, its session is gone, unless it was moved first. If only the network
+stops, the session waits, and can be joined again.
+
+6. Several users on one screen
+------------------------------
+There are two ways to be on a screen:
+
+- Logging in. The menu on F1 gets "add a user", and then both have their windows there.
+  Logging out only takes that user's away.
+- Being invited. Bob shares one of his windows with Alice's screen. She's asked if she
+  wants it, and it shows there with hers.
+
+When Bob shares a window he chooses if it's only to look at, or can be used too. It's a
+choice for each window and each screen, and he can change it, or stop sharing, at any
+time. The frame shows which it is.
+
+Bob's session is what keeps to that, not the GE that's showing it, as that could be on
+someone else's machine:
+
+- It only sends that screen the windows that were shared with it. (xw-view can hide
+  windows now, but it's still sent all of them.)
+- It ignores keys and the mouse from there, if the window's only to look at. That
+  includes changing its size, closing it, and pasting into it.
+
+The rules, which GE keeps to:
+
+- Each frame says whose window it is, and each user has a colour, if there's more than
+  one. A program can't draw over that, or outside of its window.
+- Keys only go to the window that has the keyboard, and the mouse to the one that it's
+  over.
+- Sessions aren't told about each other's windows, or what's in them.
+- What's copied in one user's windows can only be pasted in that user's, unless whoever
+  is at the screen says otherwise.
+
+With one keyboard, whoever is sitting there can use every window on the screen that
+isn't only to look at.
+
+Several keyboards and mice (later)
+----------------------------------
+A screen should be able to have several keyboard and mouse pairs, each with its own
+pointer, and each with a different user logged in if they like. This isn't for 0.8, but
+the rest has to be made so that it fits. A pair is called a seat here.
+
+- Which window has the keyboard, where the pointer is, and which keys are held down all
+  belong to a seat, and not to the screen. So does who is logged in. To begin with
+  there's just one seat.
+- A seat can only use the windows of whoever is logged in to it, and those that were
+  shared with them to be used. So two people at one screen can't use each other's
+  windows unless they've said so.
+- Each seat has a colour, for its pointer and for the frame of the window that it's
+  using.
+- For a session, each seat is another viewer. So who has control moves between two
+  seats just as it does between two screens, and the protocol doesn't need to change.
+  Two seats can use windows of different sessions at the same time. In the same session
+  they take turns.
+- Logging out of one seat leaves the others alone. Each needs a way to log in that
+  doesn't take the whole screen: a small window of GE's, whose keys only come from that
+  seat. (The console's menu is for the whole screen, so F1 to F3 have to change too.)
+- Something has to say which keyboard and mouse go together. "Press a key, then click"
+  is simple, and works for any of them.
+
+7. Libraries
+------------
+- libge: windows, and what happens to them. A few functions, for programs that draw
+  everything themselves (a game, say).
+- libdraw: rectangles, lines, pictures and text, into memory. It doesn't know about
+  windows, so GE, the video driver and the widgets can all use it, and it can be tested
+  on Linux.
+- libwidget: labels, buttons, boxes to type in, lists, scroll bars and menus, and rows
+  and columns to put them in, so that they fit whatever size the window is.
+
+Only C to begin with. (libthing isn't part of this: it's for treating files and consoles
+in the same way.)
+
+The order to do it in
+---------------------
+Each of these works, and can be tried, before the next one starts.
+
+1. The screen: GRUB's mode, the "screen" module, write-combining, libdraw with a font,
+   and text consoles drawn with them.
+2. Input: a PS/2 mouse, the USB one, keys being let go, and the wheel. Each message
+   says which keyboard or mouse it's from.
+3. GE, showing windows from an xw-server on Linux: moving them, changing their size,
+   and closing them. It's most of GE, tried with real programs. (This is only in qemu,
+   with the computer that it's running on: see 2.)
+4. Sessions and libge, so that BFOS's own programs can have windows. xw-view should be
+   able to show those on Linux.
+5. libwidget, and a program that shows each widget.
+6. A terminal in a window, so that crash and the text programs can be used there.
+7. Shared memory, so that it's fast on one machine.
+8. Networking between machines, with keys from the start. Then following the user to
+   another machine: finding their session, and choosing which windows are on which screen.
+9. Several users on one screen: logging in there, and then sharing a window, to look at
+   or to use.
+10. Several seats at one screen.
+
+1 to 6 are "windows" and "widgets" in 0.8. 7 to 10 don't need anything to be changed in
+those, so they could be in 0.8 or after it.
+
+How it's tested: qemu can take a picture of its screen, move the mouse and press
+buttons. Scripts can compare what's shown with what should be, as they do with text
+now. two-machines.py already starts several machines on their own network.
+
+Decided
+-------
+By Scott, 2026-12-29:
+
+1. Sessions and GE use xw-multiplexer's protocol, with what BFOS needs added to it.
+2. Keys come with the first networking between machines, not later. Machines joined by
+   NPM are treated as one large machine.
+3. Logging in at a second screen doesn't lock the first, or log out there. Users look
+   after that themselves, and can have their windows split between several machines.
+   Locking after a time without use comes soon after.
+4. For several users at one screen, logging in is first, and sharing windows second.
+5. Whoever shares a window chooses if it's only to look at, or can be used.
+6. Several keyboard and mouse pairs at one screen, each with its own user, are for
+   later. The rest is made so that they fit.
