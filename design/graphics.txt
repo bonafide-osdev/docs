@@ -218,6 +218,16 @@ someone else's machine:
 - It ignores keys and the mouse from there, if the window's only to look at. That
   includes changing its size, closing it, and pasting into it.
 
+On one screen everyone can see every window that's there, so there it's only a choice of who
+can use one as well. (That's built.) Alt and F7 opens a box of GE's own for the window that
+someone's in, with everyone else who's logged in there: each only looks, or can use it. The
+title says who can, and it's forgotten when either of them logs out. GE keeps to that itself,
+as it's what knows who's at which seat. Whoever can use a window can do what its owner could
+there: a terminal is the owner's, and pasting into it is of what the owner copied.
+
+Being invited to another screen, where a window that's only to look at makes a difference, is
+to be done with the networking (8).
+
 The rules, which GE keeps to:
 
 - Each frame says whose window it is, and each user has a colour, if there's more than
@@ -239,7 +249,7 @@ here.
 
 Alt and F5 on a keyboard, and then a click, give those two a pointer and a window of their
 own, and alt and F5 again puts them back. Alt and F6 there is for someone else to log in,
-or out. Sharing a window is still to be done.
+or out.
 
 - Which window has the keyboard, where the pointer is, and which keys are held down all
   belong to a seat, and not to the screen. So does who is logged in. The first seat is
