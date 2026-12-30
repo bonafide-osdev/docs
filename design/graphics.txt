@@ -159,9 +159,15 @@ another machine. That could replace this later.)
 - Where windows are on the screen, and which is in front, is GE's, as each screen is a
   different size.
 - F1 to F3 are always the console's, so there's a way out if GE has stopped.
+- Alt and F2 starts a program. GE only starts the launcher, which is an ordinary program
+  of the user's with a window to type in. What that starts gets a terminal once it prints
+  something, so one with windows of its own doesn't get one.
+- A terminal shows one of the console's virtual consoles, in a window. So a text program
+  doesn't have to know, and it can be seen on the console as well.
 
 The console gives GE a screen when someone who has logged in there wants their windows,
-and says who it is. The console still does the passwords, so no window can see one.
+and says who it is. The console and GE do the passwords, so no program's window can see
+one.
 
 5. Following the user
 ---------------------
@@ -225,27 +231,33 @@ The rules, which GE keeps to:
 With one keyboard, whoever is sitting there can use every window on the screen that
 isn't only to look at.
 
-Several keyboards and mice (later)
-----------------------------------
+Several keyboards and mice
+--------------------------
 A screen should be able to have several keyboard and mouse pairs, each with its own
-pointer, and each with a different user logged in if they like. This isn't for 0.8, but
-the rest has to be made so that it fits. A pair is called a seat here.
+pointer, and each with a different user logged in if they like. A pair is called a seat
+here.
+
+Alt and F5 on a keyboard, and then a click, give those two a pointer and a window of their
+own, and alt and F5 again puts them back. Alt and F6 there is for someone else to log in,
+or out. Sharing a window is still to be done.
 
 - Which window has the keyboard, where the pointer is, and which keys are held down all
-  belong to a seat, and not to the screen. So does who is logged in. To begin with
-  there's just one seat.
+  belong to a seat, and not to the screen. So does who is logged in. The first seat is
+  whoever logged in to the console, and so is any other until someone logs in there.
 - A seat can only use the windows of whoever is logged in to it, and those that were
   shared with them to be used. So two people at one screen can't use each other's
   windows unless they've said so.
 - Each seat has a colour, for its pointer and for the frame of the window that it's
   using.
-- For a session, each seat is another viewer. So who has control moves between two
-  seats just as it does between two screens, and the protocol doesn't need to change.
-  Two seats can use windows of different sessions at the same time. In the same session
-  they take turns.
-- Logging out of one seat leaves the others alone. Each needs a way to log in that
-  doesn't take the whole screen: a small window of GE's, whose keys only come from that
-  seat. (The console's menu is for the whole screen, so F1 to F3 have to change too.)
+- Two seats can use two windows at the same time, of the same session or not. A session
+  keeps what's held for each window, so one's shift doesn't change what the other types,
+  and the protocol doesn't need to change. (Programs on Linux, in an xw-server, only have
+  one keyboard between them, so there they take turns.)
+- Logging out of one seat leaves the others alone. So that it doesn't take the whole
+  screen, logging in is in a small window of GE's, whose keys only come from that seat.
+  No program sees them. One could draw something that looks the same, but only alt and F6
+  opens the real one, so whoever wants to log in should always press that.
+- F1 to F3 are for the whole screen, so they only work from the first seat.
 - Something has to say which keyboard and mouse go together. "Press a key, then click"
   is simple, and works for any of them.
 
@@ -304,4 +316,4 @@ By Scott, 2026-12-29:
 4. For several users at one screen, logging in is first, and sharing windows second.
 5. Whoever shares a window chooses if it's only to look at, or can be used.
 6. Several keyboard and mouse pairs at one screen, each with its own user, are for
-   later. The rest is made so that they fit.
+   later. The rest is made so that they fit. (2026-12-30: the pairs are wanted now.)
