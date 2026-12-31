@@ -1,7 +1,7 @@
 Windows from another machine (0.8 or after it)
 ==============================================
 
-Status: proposed 2026-12-31. None of it has been built.
+Status: agreed 2026-12-31. None of it has been built.
 
 This is step 8 of graphics.txt. What was agreed there: keys come with the first networking,
 and nothing listens or connects without them. A user has a key, and a machine shows a session
@@ -22,8 +22,8 @@ the session on A and the graphics engine (GE) on B say to each other, encrypted:
     programs -- session -- remote  ===== TCP, TLS =====  remote -- GE -- B's screen
     \________ A, all the user's ________/                \_ the user's _/
 
-    remote key            make the user's key (once), or say what its public half is
-    remote share          on A: wait for this user's other machines
+    remote on / off       wait for this user's other machines, from now on and whenever they log in
+    remote pair ADDRESS   let that machine and this one know each other's keys
     remote show ADDRESS   on B: show what's on that one
 
 - The session and GE don't have to change. A session can have any number of viewers
@@ -34,13 +34,15 @@ the session on A and the graphics engine (GE) on B say to each other, encrypted:
 
 Proving who it is
 -----------------
-- A user has a pair of keys (ECDSA, P-256). The private half stays in a file of theirs. The
-  public half can be given to anyone.
+- Each of a user's machines makes its own pair of keys for them (ECDSA, P-256). The private half
+  never leaves it. The public half can be given to anyone.
 - The connection is TLS 1.3, from mbedTLS, which BFOS has for curl. Inventing one would be a
   mistake.
 - Both ends have to prove that they have an allowed key, before anything else is said. Each
-  has the list of those: at first it's only the user's own public key. So the user has the same
-  key on all of their machines, and there's nothing to ask about a machine that's new.
+  machine has a list, for each user, of the public keys that it accepts.
+- "remote pair" on two machines puts each one's key on the other's list. Both show the same short
+  number, and the user says yes on both if they match: if not, someone's in between.
+- If a machine is lost, its key is taken off the others' lists. Nothing else changes.
 - Someone who's invited later (graphics.txt, 6) has their public key added to that list, with
   what they can see. The session keeps to that.
 - Random numbers only come from the processor (rdrand). Intel has had it since the 3rd
@@ -50,10 +52,9 @@ Proving who it is
 
 Where the private key is kept
 -----------------------------
-In a file in the user's home. VFS only keeps that from others as far as mount points do: anyone
-with "mount *" in users.txt has every disk, and so has anyone who takes the disk out. So the
-file should be encrypted with a password, which "remote" asks for when it starts. It's kept
-in memory only while that runs.
+In a file in the user's home that only they can read, which needs files to have owners (ext2 has
+them, and FAT can't). "remote" doesn't use one that others can read. That doesn't help if someone
+takes the disk out, so it can be encrypted with a password too, for whoever wants that.
 
 When the network stops
 ----------------------
@@ -76,12 +77,8 @@ The order to do it in
 5. Finding the session by itself after logging in (a setting says which machine), and NPM's
    machines finding each other's without keys.
 
-To decide
----------
-1. Is the private key encrypted with a password that's typed each time that "remote" starts ?
-   (Proposed: yes. The other way is easier to use, but whoever can read the disk has the key.)
-2. Does the user start "remote share" by themselves, or does it start with their session ?
-   (Proposed: by themselves at first. So nothing listens on the network unless they've asked.)
-3. Is one key for all of a user's machines right, or should each machine have its own ?
-   (Proposed: one, copied to each. It's a lot simpler to set up. But if a machine is lost,
-   every other one needs a new key, where with one for each it's only taken off the list.)
+Decided (2026-12-31)
+--------------------
+1. Files get owners, and who can use them, so that a key can be private without a password.
+2. Nothing listens until the user turns it on, which has to be simple.
+3. Each machine has its own key.
