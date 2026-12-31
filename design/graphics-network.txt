@@ -1,7 +1,7 @@
 Windows from another machine (0.8 or after it)
 ==============================================
 
-Status: agreed 2026-12-31. None of it has been built.
+Status: agreed 2026-12-31. 1 and 2 of the order below have been built.
 
 This is step 8 of graphics.txt. What was agreed there: keys come with the first networking,
 and nothing listens or connects without them. A user has a key, and a machine shows a session
@@ -23,14 +23,22 @@ the session on A and the graphics engine (GE) on B say to each other, encrypted:
     \________ A, all the user's ________/                \_ the user's _/
 
     remote on / off       wait for this user's other machines, from now on and whenever they log in
-    remote pair ADDRESS   let that machine and this one know each other's keys
-    remote show ADDRESS   on B: show what's on that one
+    remote pair NAME           wait for another machine, so that both know each other's keys
+    remote pair NAME ADDRESS   and on that one, with the first one's address
+    remote show NAME           on B: show what's on that one
+    remote list                which machines are known, and whether it's on
+    remote forget NAME         don't know that one any more
 
 - The session and GE don't have to change. A session can have any number of viewers
   already, and auth tells GE whose program it's talking to.
 - Nothing with the system's rights has anyone's key, or reads anything from the network. If
   there's a mistake in "remote", whoever uses it gets that user's rights and no more.
-- Each user has a port of their own: 5900 and their number in users.txt.
+- Each user has a port of their own: 5900 and their number in users.txt. Pairing's is 5899, and
+  is only used while someone does that.
+- "remote on" makes a file that says so, and starts "remote serve". A session starts that too: if
+  the file isn't there it ends again. Forgetting a machine, or "remote off", ends the connections
+  that there are within a few seconds.
+- Each end says that it's there every 5 seconds, and is taken as gone after 20 without anything.
 
 Proving who it is
 -----------------
@@ -42,6 +50,12 @@ Proving who it is
   machine has a list, for each user, of the public keys that it accepts.
 - "remote pair" on two machines puts each one's key on the other's list. Both show the same short
   number, and the user says yes on both if they match: if not, someone's in between.
+- That number is made from both keys, a random number from each, and a secret that only the two ends
+  of the connection have. The one that waits says what the hash of its random number is before it has
+  seen the other's, and what it was after that. So someone in between can't try until both
+  numbers are the same: they get one guess in a million, and have to be there at the time.
+- mbedTLS can't use a key without a certificate, so each has one that it signed itself. It's only
+  looked at for the key.
 - If a machine is lost, its key is taken off the others' lists. Nothing else changes.
 - Someone who's invited later (graphics.txt, 6) has their public key added to that list, with
   what they can see. The session keeps to that.
@@ -52,9 +66,10 @@ Proving who it is
 
 Where the private key is kept
 -----------------------------
-In a file in the user's home that only they can read, which needs files to have owners (ext2 has
-them, and FAT can't). "remote" doesn't use one that others can read. That doesn't help if someone
-takes the disk out, so it can be encrypted with a password too, for whoever wants that.
+In a file in the user's home that only they can read (/home/.remote/key), which needs files to
+have owners (ext2 has them, and FAT can't). "remote" doesn't use one that others can read. That
+doesn't help if someone takes the disk out, so it can be encrypted with a password too, for
+whoever wants that (not built yet).
 
 When the network stops
 ----------------------
