@@ -157,7 +157,10 @@ another machine. That could replace this later.)
 -----
 - It's a system daemon, as it sees every user's windows and all of the keys. It draws
   the frames, and puts it all together. Sessions only say what's in each window.
-- If it's restarted, sessions join it again, and nothing is lost.
+- If it's restarted, sessions join it again, and no program loses anything. loader
+  starts it again if it crashes, but not more than five times in a minute. Where the
+  windows were isn't kept. The new one doesn't know who else was logged in at the
+  screen, so if there was anyone, it's locked.
 - Where windows are on the screen, and which is in front, is GE's, as each screen is a
   different size.
 - F1 to F3 are always the console's, so there's a way out if GE has stopped.
@@ -165,7 +168,10 @@ another machine. That could replace this later.)
   of the user's with a window to type in. What that starts gets a terminal once it prints
   something, so one with windows of its own doesn't get one.
 - A terminal shows one of the console's virtual consoles, in a window. So a text program
-  doesn't have to know, and it can be seen on the console as well.
+  doesn't have to know, and it can be seen on the console as well. It can be any size:
+  the console joins up lines that didn't fit, and splits them again. Programs aren't
+  told that it changed. That's for when there's a text program that needs it.
+- A window can have all of the screen: alt and F11, or if its program asks.
 
 The console gives GE a screen when someone who has logged in there wants their windows,
 and says who it is. The console and GE do the passwords, so no program's window can see
@@ -186,8 +192,9 @@ Someone can have several machines next to each other, and want some windows on e
 which windows a screen shows is chosen for each one: all of them, or only some. A window
 can be sent from one screen to another.
 
-Screens should lock by themselves when they haven't been used for a while. That's soon
-after 0.8, and is what looks after a screen that was forgotten.
+Screens lock by themselves when they haven't been used for a while (10 minutes, unless
+the user chooses something else). That's what looks after a screen that was forgotten.
+It's for each user at a screen, so others there can carry on.
 
 Machines have to be sure of who's who, so this comes with keys: a user has one, and a
 machine shows a session only to someone who has proved that it's theirs. There's no
