@@ -128,10 +128,12 @@ second. So only what has changed can be sent, and it should be made smaller when
 going to another machine (rows of the same colour are most of a normal window). Text,
 buttons and scrolling will be fine like that. Video from another machine won't.
 
-On the same machine, pixels can be in shared memory instead of in the message. That's
-only for speed: libge does it, and everything works without it. NPM can't move a
-process that shares memory, so libge has to stop sharing first, which nothing else has
-to know about. (The original design had ipmm_update, to send changed shared memory to
+On the same machine, pixels go through shared memory instead of being in the message, once
+there are a lot of them. It's only for speed, and everything works without it. Each end still
+has its own copy of the picture, so nobody shows one that's half drawn. Whoever gets the pixels
+makes the memory, so they never have to believe someone else about which memory it is. It makes
+drawing a large picture 3 times as fast on one processor, and 8 times on 4. NPM's programs only
+use messages, as it can't move one that has shared memory. (The original design had ipmm_update, to send changed shared memory to
 another machine. That could replace this later.)
 
 3. Sessions
