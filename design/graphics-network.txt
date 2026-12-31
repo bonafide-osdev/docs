@@ -1,0 +1,87 @@
+Windows from another machine (0.8 or after it)
+==============================================
+
+Status: proposed 2026-12-31. None of it has been built.
+
+This is step 8 of graphics.txt. What was agreed there: keys come with the first networking,
+and nothing listens or connects without them. A user has a key, and a machine shows a session
+only to someone who has proved that it's theirs. NPM's machines are one large machine.
+
+What it should do
+-----------------
+1. At machine B, a user sees and uses the windows that they have open on machine A.
+2. Nobody else on the network can see them, change them, type in them, or pretend to be
+   either machine.
+3. Later: only some of the windows, and someone else's that were shared with them.
+
+The idea in short
+-----------------
+One program, "remote", which is the user's own. It runs on both machines, and carries what
+the session on A and the graphics engine (GE) on B say to each other, encrypted:
+
+    programs -- session -- remote  ===== TCP, TLS =====  remote -- GE -- B's screen
+    \________ A, all the user's ________/                \_ the user's _/
+
+    remote key            make the user's key (once), or say what its public half is
+    remote share          on A: wait for this user's other machines
+    remote show ADDRESS   on B: show what's on that one
+
+- The session and GE don't have to change. A session can have any number of viewers
+  already, and auth tells GE whose program it's talking to.
+- Nothing with the system's rights has anyone's key, or reads anything from the network. If
+  there's a mistake in "remote", whoever uses it gets that user's rights and no more.
+- Each user has a port of their own: 5900 and their number in users.txt.
+
+Proving who it is
+-----------------
+- A user has a pair of keys (ECDSA, P-256). The private half stays in a file of theirs. The
+  public half can be given to anyone.
+- The connection is TLS 1.3, from mbedTLS, which BFOS has for curl. Inventing one would be a
+  mistake.
+- Both ends have to prove that they have an allowed key, before anything else is said. Each
+  has the list of those: at first it's only the user's own public key. So the user has the same
+  key on all of their machines, and there's nothing to ask about a machine that's new.
+- Someone who's invited later (graphics.txt, 6) has their public key added to that list, with
+  what they can see. The session keeps to that.
+- Random numbers only come from the processor (rdrand). Intel has had it since the 3rd
+  generation. Without it "remote" says so, and doesn't start.
+- If either end gets anything wrong, the connection's closed, without saying why. Only a few
+  can be connecting at a time, and each has 10 seconds to prove who it is.
+
+Where the private key is kept
+-----------------------------
+In a file in the user's home. VFS only keeps that from others as far as mount points do: anyone
+with "mount *" in users.txt has every disk, and so has anyone who takes the disk out. So the
+file should be encrypted with a password, which "remote" asks for when it starts. It's kept
+in memory only while that runs.
+
+When the network stops
+----------------------
+The session doesn't notice, but for having one viewer less. "remote show" tries again every
+few seconds, until it's closed. The keys and buttons that were held are let go by the session.
+
+How fast
+--------
+BFOS's network does 6 to 12 MB a second, and nothing's compressed yet. A window of text is
+fine, and so is a new large one (a 1000 by 600 picture is 2.4 MB). Rows of one colour are most
+of a usual window, so XWM's compressed frames (zlib, which BFOS has) would come next.
+
+The order to do it in
+---------------------
+1. mbedTLS in the usual build, for x86 and AMD64.
+2. "remote", with its keys. Tried with two machines in qemu, and with someone in between who
+   records, changes, repeats and stops what's sent, and who has the wrong key.
+3. Compressed frames.
+4. Which windows are on which screen, and inviting someone else.
+5. Finding the session by itself after logging in (a setting says which machine), and NPM's
+   machines finding each other's without keys.
+
+To decide
+---------
+1. Is the private key encrypted with a password that's typed each time that "remote" starts ?
+   (Proposed: yes. The other way is easier to use, but whoever can read the disk has the key.)
+2. Does the user start "remote share" by themselves, or does it start with their session ?
+   (Proposed: by themselves at first. So nothing listens on the network unless they've asked.)
+3. Is one key for all of a user's machines right, or should each machine have its own ?
+   (Proposed: one, copied to each. It's a lot simpler to set up. But if a machine is lost,
+   every other one needs a new key, where with one for each it's only taken off the list.)
