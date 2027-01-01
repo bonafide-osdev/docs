@@ -59,8 +59,11 @@ Proving who it is
 - If a machine is lost, its key is taken off the others' lists. Nothing else changes.
 - Someone who's invited later (graphics.txt, 6) has their public key added to that list, with
   what they can see. The session keeps to that.
-- Random numbers only come from the processor (rdrand). Intel has had it since the 3rd
-  generation. Without it "remote" says so, and doesn't start.
+- Random numbers come from the processor (rdrand), which Intel has had since the 3rd
+  generation. For older ones the kernel makes them from the exact times of devices' interrupts,
+  by way of SHA-256. Each counts as 2 bits, and only if it's irregular compared with both the
+  device's last one and the clock's ticks. Nothing's given out until there have been 256 bits.
+  "remote" says it's waiting, for up to 2 minutes (typing helps).
 - If either end gets anything wrong, the connection's closed, without saying why. Only a few
   can be connecting at a time, and each has 10 seconds to prove who it is.
 
