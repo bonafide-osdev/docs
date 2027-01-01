@@ -1,0 +1,221 @@
+Logging in with a picture (0.9)
+===============================
+
+Status: agreed 2027-01-01 (see "Decided", at the end). None of it had been built then.
+
+The goal for 0.9 is a "working graphical login system". graphics.txt says what GE (the
+graphics engine), sessions and seats are. This changes how someone gets to them.
+
+What it should do
+-----------------
+1. In a graphics mode, the computer starts with a screen to log in at. It says how to start
+   using a keyboard and a mouse, and nobody has to know about F4, or see a text console.
+2. Logging in goes straight to the user's windows. Logging out comes back to the login screen.
+3. The lock screen looks the same, and someone else can log in from there.
+4. No program sees a password, and a program can't pretend to be the login screen without
+   there being a way to tell.
+5. If GE doesn't work, it's still possible to log in with text.
+
+What happens now
+----------------
+1. The screen says "Hit ctrl-1 to pair a keyboard with this screen".
+2. The console asks for a name and a password, in text.
+3. Its menu has F4, for windows. GE gets the screen then, and is told who it's for.
+4. To log out it's F1 for the console's menu, and then F3.
+
+GE already asks for names and passwords in two places, with a small window of its own: when
+someone else logs in at a second seat (alt and F6), and when a screen is locked. So most of
+what's needed is there. It's just never the first thing that anyone sees, and it can't use
+the mouse.
+
+The idea in short
+-----------------
+GE draws the login screen, and not a program. When nobody has logged in at a screen, the
+console gives it to GE anyway, and GE says when somebody has.
+
+    now:       console (text login) -> console (menu) -> F4 -> GE
+    proposed:  GE (login screen) -> GE (windows)
+                     |  F1                |  F1
+                     v                    v
+               console (text login)  console (menu)
+
+It isn't a program of its own, because GE and the console are the only ones that see every key,
+and a third would be one more that has to be trusted. GE can't use libwidget, which is for
+programs with a session, but it has libdraw, and only needs two boxes and two buttons.
+
+1. What's on the screen
+-----------------------
+
+    +------------------------------------------------------------------+
+    |                                                                  |
+    |                              BFOS                                |
+    |                    Friday 1 January, 10:33                       |
+    |                                                                  |
+    |              +----------------------------------+                |
+    |              |  Name      [scott              ] |                |
+    |              |  Password  [*******|           ] |                |
+    |              |  Caps lock is on                 |                |
+    |              |                       [ Log in ] |                |
+    |              +----------------------------------+                |
+    |                                                                  |
+    | F1: text console                                                 |
+    +------------------------------------------------------------------+
+
+- Tab, Enter and Escape work as they do in GE's small window now. The mouse can click a box or
+  the button too.
+- The line under the password is for what went wrong ("Sorry, that's not right"), and for
+  caps lock. It never says which of the name or the password was wrong.
+- The name of whoever logged in last at this screen is there already, so that they only have
+  to type a password. It's forgotten when the computer stops.
+- It's drawn with the same colours and sizes as the unified look will have, from one place, so
+  that changing the look changes this too.
+- The time is what the clock in the computer says. There are no time zones yet.
+
+2. Keyboards and mice
+---------------------
+A keyboard or a mouse does nothing until someone has said that it's for this screen, however
+many screens there are. So one that's only plugged in, or is for something else, can't type or
+click anything.
+
+- A keyboard joins with ctrl and the screen's number, as now: ctrl-1 for the first.
+- A mouse joins when its left and right buttons are pressed together. It's for the screen and
+  the seat of the keyboard that was used last, so there has to be one of those first. (Now, a
+  mouse does that without being asked.)
+- Until there's a keyboard, the login screen says "Press ctrl-1 to use this keyboard" instead of
+  showing the boxes. After that, the line at the bottom says "Press both buttons to use a mouse", until
+  there's one of those too.
+- What's pressed to join isn't for anything else: no window hears of it.
+- Alt and F5, and then a click, still makes a seat. That click joins the mouse too.
+- One whose driver is started again, or that's unplugged and plugged in again, is still joined, as
+  now. Only its number is known, so another that's plugged in instead has its place.
+
+3. Logging in
+-------------
+1. The console has a screen with a size, and nobody has logged in there. It sends GE
+   GRAPHICS_ENTER with user 0. GE shows the login screen.
+2. Someone types a name and password. GE asks auth, as it does now for a second seat.
+3. If that's right, GE shows the user's windows, and sends the console a new message,
+   GRAPHICS_LOGIN, with the screen, the user and their name. The console needs it for
+   its menu, for the virtual consoles, and for locking.
+
+The console believes GE about this. It already believes it about unlocking, and GE already has
+every key, so that gives it nothing that it couldn't get now. It only believes the cap that it got
+from auth for the system's own "graphics-engine", never a user's program.
+
+4. Logging out, and someone else
+--------------------------------
+- Alt and F6 logs out, at any seat. At the first one it does nothing now. F1 and then F3 still
+  works too.
+- Logging out only takes a user's windows off the screen. The session goes on, with everything
+  that's open in it, and it's all there when they're back. That's how it is now, and it's what
+  lets a user move between screens.
+- As that could be a surprise, GE asks first if they have windows open: "Keep them open",
+  "Close them" or "Cancel". "Close them" asks each window to close, as its close box does, so a
+  program can still ask about something that isn't saved. Logging out waits until they've gone.
+- The lock screen has a button, "Someone else". It logs out whoever has locked it, keeping
+  their windows open, and shows the login screen. They lose nothing, and nobody can see
+  what they had. Without it, one person who has gone home keeps everyone else out.
+
+If others are logged in at other seats, the first seat's login is in the small window, as the
+others' are now, and they carry on. So logging out of the first seat doesn't take the whole screen
+any more.
+
+For that, GE has to know the difference between a seat with nobody and one that shows the first
+seat's user. They're both 0 now. This is the largest change inside GE, and the one that has to be
+checked with the most care: a seat with nobody can't use, see or start anything.
+
+5. Programs that pretend
+------------------------
+A program can have a window with all of the screen, and draw a perfect login screen on it. Then
+it waits for someone to type a password. Nothing can stop it from drawing that, but these keys
+never go to a program, so they always tell the truth:
+
+- Alt and F8: on the real login screen it does nothing. On a pretend one it locks the
+  screen, and shows the name of whoever left it there.
+- F1: the real one goes to a text login. A pretend one goes to the menu of whoever left it.
+
+This is worth a line in the README. Windows has ctrl, alt and delete for the same reason.
+
+6. Guessing passwords
+---------------------
+auth answers as fast as it's asked, and any program can ask. So a program of one user's can try
+thousands of passwords for another. That's so now, without any of this, but a login system
+that's called working shouldn't have it.
+
+- After 3 wrong answers about a name, auth says no without looking, for 1 second. Each wrong
+  one after that doubles it, up to 30 seconds. A right one starts again from nothing.
+- It's counted for who is asking as well as for the name. Otherwise a program could keep
+  someone out just by guessing wrong all the time. GE and the console count as the system.
+- The answer says how long is left, so the login screen can show it.
+
+Passwords themselves are still as they were written in users.txt, on the CD, where anyone who
+has the CD can read them. Hashing them, and changing them without making a new CD, belongs with
+managing users, which is a job of its own.
+
+7. When something goes wrong
+----------------------------
+- There's no GE, or it doesn't start within a few seconds: the text login, as now.
+- GE stops while nobody is logged in: the text login, until it's been started again. What had
+  been typed is lost.
+- GE stops while somebody is: nothing changes. The console knows who it was, so they get their
+  windows back, and it's locked if others were logged in there too.
+- The console stops: GE can't get any keys without it. That isn't new, and isn't changed here.
+- There's no memory for the login screen: GE gives the screen back, and it's the text login.
+
+8. Text
+-------
+Starting in text mode is as it is now. F1 on the login screen goes to the text login, and F4
+there goes back. The entries in GRUB's menu, and which one
+is first, don't change.
+
+What isn't part of this
+-----------------------
+- Turning the computer off, or restarting it. The login screen is where people look for that, but neither
+  kernel can do it yet. Restarting is a small job. Turning off needs more of ACPI, which is
+  for 1.0. There's room for the buttons.
+- Adding and changing users, and hashed passwords (see 6).
+- Programs that start by themselves after logging in. That goes with the rest of the desktop.
+- Finding the user's session on another machine after they've logged in (graphics-network.txt, 5
+  of its order). It would start where GRAPHICS_LOGIN is sent, so nothing here is in its way.
+- A picture for each user, or a background.
+
+The order to do it in
+---------------------
+Each of these works, and can be tried, before the next one starts.
+
+1. A mouse has to join, with both buttons. (console)
+2. GE has the difference between nobody and the first seat's user, and nothing else changes.
+   (graphics-engine)
+3. The login screen with the keyboard, the new message, and the text login if there's no GE.
+   (console, graphics-engine, lib)
+4. Logging out from GE, and "Someone else" on the lock screen. (graphics-engine, console)
+5. The mouse, caps lock and the clock. (graphics-engine)
+6. Slowing down guesses. (auth, lib, libauth)
+
+No new repos are needed.
+
+How it's tested
+---------------
+- A new script, login.py, in qemu with pictures of the screen, as the others do: a keyboard and
+  a mouse that haven't joined doing nothing, and then joining, logging in, a wrong password, logging out with and without windows, someone else from
+  the lock screen, and a second seat that carries on while the first logs out.
+- That nothing of the last user's is on the screen, or can be used, once they've logged out. It
+  looks at every pixel, and tries every key that GE has.
+- GE being stopped at each of those points, and a start without it.
+- A program that guesses, and that whoever it's guessing can still log in.
+- GE's own test on Linux gets the login screen, and damaged messages from the console.
+- The scripts that there are now use ctrl-1 and the text login. Text ones stay as they are, which
+  keeps that tested. Graphical ones change to the login screen, but for one that uses F1.
+- On a real PC, with a USB keyboard and mouse.
+
+Decided
+-------
+By Scott, 2027-01-01:
+
+1. A keyboard always needs ctrl and a number to join a screen, even if there's only one. A mouse
+   needs something like it too. (Both of its buttons together is only the first idea for that.)
+2. The name is typed, and the last one is there already.
+3. Logging out asks what to do with open windows. Keeping them open is what Enter does.
+4. Someone else can log in from the lock screen. The first user's windows stay open, and can't
+   be seen.
+5. Slowing down guesses is part of this.
