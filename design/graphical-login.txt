@@ -1,7 +1,8 @@
 Logging in with a picture (0.9)
 ===============================
 
-Status: agreed 2027-01-01 (see "Decided", at the end). None of it had been built then.
+Status: agreed 2027-01-01 (see "Decided", at the end), and built by 2027-01-02, all six steps.
+"Now" below is how it was before that.
 
 The goal for 0.9 is a "working graphical login system". graphics.txt says what GE (the
 graphics engine), sessions and seats are. This changes how someone gets to them.
@@ -146,6 +147,8 @@ that's called working shouldn't have it.
   one after that doubles it, up to 30 seconds. A right one starts again from nothing.
 - It's counted for who is asking as well as for the name. Otherwise a program could keep
   someone out just by guessing wrong all the time. GE and the console count as the system.
+  Who is asking is a user, not a program, so starting another program doesn't start again.
+  It's forgotten after 10 minutes without a wrong one.
 - The answer says how long is left, so the login screen can show it.
 
 Passwords themselves are still as they were written in users.txt, on the CD, where anyone who
